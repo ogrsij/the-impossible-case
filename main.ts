@@ -1,8 +1,11 @@
-// THE IMPOSSIBLE CASE — a 1927 art-deco mansion mystery told through spot-the-difference.
-// Sixteen painted rooms in four acts hold 417 difference candidates, each one a pixel
-// transform of an object already painted in the scene. One story-critical clue per room is
-// filed in the evidence archive with before/after crops; the decisive documents carry an
-// enlarged transcription the player can read. Short deductions between acts teach the
+// THE IMPOSSIBLE CASE — spot the differences across 16 lavishly illustrated rooms,
+// uncover hidden evidence, examine four suspects' testimonies and solve a 1927 manor
+// mystery. Sixteen painted rooms in four acts draw each visit from a pool of 417
+// randomly dealt difference candidates, each one a pixel transform of an object
+// already painted in the scene, fitted to that object's own shape and colours. One
+// story-critical clue per room is filed in the evidence archive with before/after
+// crops; the decisive documents are drawn enlarged for the player to examine. Short
+// deductions between acts teach the
 // difference between fact and inference, and the case ends with the player's own accusation:
 // culprit, method, motive and proof. A synchronized detective lens magnifies both plates at
 // the same coordinates, COMPARE flips the right frame between archived and current scenes,

@@ -158,6 +158,11 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
 .detail-box p{font-size:15.5px; line-height:1.65; margin-bottom:7px;}
 .detail-box .ledger{font-style:italic; color:var(--gold2); border-left:3px solid var(--gold); padding-left:12px;}
 .arch-card .detail-box{width:auto; max-width:none; margin:12px 0 0; padding:12px 16px;}
+/* v0.6: the decisive documents themselves — a 1927 ledger page
+   and a jeweller's appraisal sheet, drawn large enough to read
+   the hallmark, the cut and the dates with one's own eyes. */
+.doc-img{display:block; width:100%; max-width:720px; height:auto; margin:4px auto 14px;
+  border:1px solid var(--gold); background:#E8DCC0;}
 #btn-lens.on{background:var(--gold); color:#1A1409; font-weight:bold;}
 #investigation-bar{margin:10px auto 0; width:min(1080px,96vw); border:1px solid var(--line); background:rgba(29,36,45,.72); padding:9px 16px; display:flex; gap:18px; flex-wrap:wrap; justify-content:center; font-size:13px; letter-spacing:.14em; color:var(--muted);} #investigation-bar b{color:var(--gold2); font-weight:normal;}
 #scr-map{align-items:center; padding-top:10px; text-align:center;}
@@ -447,17 +452,25 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
 const W = 1024, H = 768;
 const BASE = { E: 100, M: 150, H: 200 };
 
-function C(name, x, y, r, diff, type, param, fixed, kind) {
+function C(name, x, y, r, diff, type, param, fixed, kind, opts) {
   /* kind: the difference family used for the design balance —
      color | vanish | shape | quantity | position. Derived from the
-     patch type unless the clue declares its own family. */
+     patch type unless the clue declares its own family.
+     opts (v0.6): an individual mask fitted to the object itself —
+     mx/my shift the mask centre away from the click centre,
+     sx/sy stretch it, rot turns it, feather sets how long the
+     edge melts into the painting, and sel selects pixels by
+     hue / saturation / luminance so a colour change stays on
+     the object (the wine, the wax, the apron cloth) and never
+     glows across the background. */
   const derived = {
     hue: "color", tint: "color", swap: "color", desat: "color",
-    dark: "color", light: "color", copy: "color", clone: "vanish", add: "quantity",
+    dark: "color", light: "color", copy: "color", recolour: "color",
+    paste: "color", clone: "vanish", add: "quantity",
     flip: "shape", tilt: "shape", move: "position",
   }[type] || "shape";
   return { name, x, y, r, diff, type, param: param || 0,
-           fixed: !!fixed, kind: kind || derived };
+           fixed: !!fixed, kind: kind || derived, opts: opts || null };
 }
 
 const STAGES = [
@@ -469,17 +482,20 @@ const STAGES = [
   clues: [
     C("More roses have appeared", 0.075, 0.46, 0.048, "E", "add", [0.06, 0.015], false, "quantity"),
     C("The table lamp faces the other way", 0.17, 0.585, 0.045, "E", "flip", 0, false),
-    C("A key is missing from the board", 0.215, 0.37, 0.032, "M", "clone", [-0.045, 0.01], true),
+    C("A key is missing from the board", 0.215, 0.37, 0.032, "M", "clone", [0.02, 0.012], true, "vanish",
+      { mx: 0.013, my: 0.045, sx: 0.6, sy: 1.2, feather: 0.36,
+        sel: { hue: [22, 62], sat: [0.18, 1], lum: [0.22, 1] } }),
     C("The portrait hangs crooked", 0.145, 0.325, 0.034, "M", "tilt", 7),
     C("The landscape painting hangs crooked", 0.04, 0.27, 0.055, "M", "tilt", -7),
     C("The palm leaves have darkened", 0.205, 0.13, 0.055, "E", "dark", 0.5),
-    C("The door glass has clouded over", 0.325, 0.4, 0.04, "M", "desat", 0.88),
+    C("The door glass has clouded over", 0.325, 0.4, 0.04, "M", "paste", 0.9),
     C("The brown hat faces the other way", 0.405, 0.345, 0.036, "E", "flip", 0, false),
     C("Another beige hat has appeared", 0.395, 0.415, 0.036, "E", "add", [0.06, 0.015], false, "quantity"),
     C("The clock hands tell another time", 0.545, 0.355, 0.034, "M", "flip", 0),
     C("The pendulum catches the light", 0.545, 0.51, 0.03, "M", "light", 0.32),
     C("The chandelier faces the other way", 0.625, 0.13, 0.06, "E", "flip", 0),
-    C("The stair carpet has changed colour", 0.715, 0.5, 0.045, "E", "tint", [0.62, 0.78, 1.22]),
+    C("The stair carpet has changed colour", 0.715, 0.5, 0.045, "E", "recolour", [92, 44, 66, 0.85], false, "color",
+      { sel: { hue: [330, 24], sat: [0.25, 1] } }),
     C("The coat on the stairs is gone", 0.625, 0.585, 0.042, "M", "clone", [0.06, -0.02]),
     C("The blue chair has been turned around", 0.875, 0.565, 0.048, "E", "flip", 0, false, "position"),
     C("The tall plant has darkened", 0.945, 0.43, 0.055, "M", "dark", 0.55),
@@ -506,7 +522,9 @@ const STAGES = [
     C("The bunch of grapes has moved", 0.378, 0.748, 0.036, "E", "move", [0.065, 0.02]),
     C("The candelabra flames have died", 0.37, 0.44, 0.05, "M", "dark", 0.55),
     C("The lilies have changed colour", 0.525, 0.47, 0.055, "E", "tint", [1.02, 0.72, 0.88]),
-    C("The decanter holds a different wine", 0.55, 0.635, 0.038, "M", "hue", 170, true),
+    C("The decanter holds a different wine", 0.55, 0.635, 0.038, "M", "recolour", [200, 152, 86, 1.32], true, "color",
+      { mx: 0.012, my: 0.032, sx: 0.78, sy: 0.92, feather: 0.42,
+        sel: { hue: [330, 24], sat: [0.28, 1], lum: [0.02, 0.5] } }),
     C("Another dinner plate has appeared", 0.555, 0.765, 0.052, "M", "add", [0.06, 0.015], false, "quantity"),
     C("The small plate has changed colour", 0.525, 0.835, 0.04, "M", "tint", [0.72, 0.85, 1.18]),
     C("The blue chair faces the other way", 0.165, 0.6, 0.052, "E", "flip", 0, false, "position"),
@@ -533,7 +551,8 @@ const STAGES = [
   sub: "A game was finished here. By whom?",
   note: "Case note — The scoreboard shows a completed game, chalked in a hand that pressed hard on the downstrokes. Edmund swore he never left the banquet table. That proves a game was recorded, not who held the cue — but it sits badly beside a claim never to have left the table.",
   clues: [
-    C("The scoreboard markers are reversed", 0.381, 0.332, 0.034, "M", "flip", 0, true),
+    C("The scoreboard markers are reversed", 0.381, 0.332, 0.034, "M", "flip", 0, true, "shape",
+      { sx: 0.92, sy: 1.05, feather: 0.38 }),
     C("The hanging lamp has dimmed", 0.52, 0.105, 0.055, "E", "dark", 0.42),
     C("The sporting print hangs crooked", 0.835, 0.175, 0.055, "M", "tilt", 6),
     C("The horse painting hangs crooked", 0.66, 0.21, 0.045, "H", "tilt", -6),
@@ -594,7 +613,9 @@ const STAGES = [
     C("The reading lamp has vanished", 0.945, 0.375, 0.045, "E", "clone", [-0.075, 0.01]),
     C("The curtain pattern is reversed", 0.965, 0.2, 0.045, "M", "flip", 0),
     C("The desk books have changed colour", 0.28, 0.665, 0.045, "M", "hue", 140),
-    C("The wax seal is the wrong colour", 0.295, 0.815, 0.03, "M", "hue", 200, true),
+    C("The wax seal is the wrong colour", 0.295, 0.815, 0.03, "M", "recolour", [44, 66, 140], true, "color",
+      { my: 0.01, sx: 0.58, sy: 0.52, feather: 0.38,
+        sel: { hue: [330, 26], sat: [0.32, 1], lum: [0.03, 0.5] } }),
     C("Another book has appeared on the desk", 0.3, 0.72, 0.035, "M", "add", [0.06, 0.015], false, "quantity"),
   ]
 },
@@ -628,7 +649,9 @@ const STAGES = [
     C("The vase of flowers has vanished", 0.805, 0.395, 0.028, "M", "clone", [-0.05, -0.04], false, "quantity"),
     C("The fire in the grate has grown brighter", 0.745, 0.585, 0.045, "E", "light", 0.32),
     C("The wastepaper basket has vanished", 0.5, 0.855, 0.04, "M", "clone", [0.075, 0.01]),
-    C("The desk diary has been moved", 0.35, 0.915, 0.045, "E", "move", [-0.07, -0.02], true),
+    C("The desk diary has been moved", 0.35, 0.915, 0.045, "E", "move", [-0.058, -0.018], true, "position",
+      { sx: 1.85, sy: 0.88, rot: -7, feather: 0.28,
+        sel: { sat: [0, 0.6], lum: [0.26, 1] } }),
   ]
 },
 {
@@ -653,7 +676,8 @@ const STAGES = [
     C("The roses have turned a deeper red", 0.625, 0.44, 0.04, "E", "tint", [1.2, 0.66, 0.72]),
     C("The piano keys have grown darker", 0.505, 0.588, 0.038, "H", "desat", 0.85),
     C("The piano stool has moved", 0.455, 0.68, 0.045, "E", "move", [-0.08, 0.01]),
-    C("The gramophone horn faces the other way", 0.835, 0.475, 0.05, "E", "flip", 0, true, "position"),
+    C("The gramophone horn faces the other way", 0.835, 0.475, 0.05, "E", "flip", 0, true, "position",
+      { sx: 0.95, sy: 0.95, feather: 0.3 }),
     C("The stack of records has vanished", 0.875, 0.67, 0.04, "M", "clone", [0.075, 0.01]),
     C("The metronome has vanished", 0.788, 0.678, 0.032, "H", "clone", [-0.06, 0.03]),
     C("The floor lamp has dimmed", 0.965, 0.5, 0.045, "M", "dark", 0.5),
@@ -670,7 +694,9 @@ const STAGES = [
   sub: "Someone dressed for a part tonight.",
   note: "Case note — One white glove of the pair on the chaise is gone. A single glove proves little on its own; it is the pairing with the kitchen apron that should interest us. Someone may have dressed as staff — or wants us to think so.",
   clues: [
-    C("One white glove is missing from the chaise", 0.576, 0.814, 0.04, "M", "clone", [0.07, 0.01], true, "quantity"),
+    C("One white glove is missing from the chaise", 0.576, 0.814, 0.04, "M", "clone", [-0.08, 0.06], true, "quantity",
+      { mx: 0.028, my: -0.01, sx: 1.88, sy: 0.74, rot: 16, feather: 0.3,
+        sel: { sat: [0, 0.48], lum: [0.26, 1] } }),
     C("The hat boxes have changed colour", 0.065, 0.16, 0.045, "E", "tint", [0.82, 0.9, 1.08]),
     C("The wide hat faces the other way", 0.165, 0.17, 0.045, "M", "flip", 0),
     C("The fashion portrait hangs crooked", 0.16, 0.105, 0.045, "M", "tilt", 6),
@@ -713,7 +739,8 @@ const STAGES = [
     C("The hanging basket has vanished", 0.855, 0.17, 0.045, "M", "clone", [0.075, 0.01], false, "quantity"),
     C("The white orchid has changed colour", 0.055, 0.425, 0.045, "E", "hue", 120),
     C("The potted plant on the shelf has vanished", 0.24, 0.27, 0.035, "H", "clone", [0.06, 0.0]),
-    C("The ladder leans the wrong way", 0.338, 0.445, 0.04, "M", "flip", 0, true, "position"),
+    C("The ladder leans the wrong way", 0.338, 0.445, 0.04, "M", "tilt", -12, true, "position",
+      { sx: 0.62, sy: 2.0, feather: 0.5 }),
     C("The straw hat has vanished", 0.28, 0.575, 0.04, "E", "clone", [0.075, 0.01]),
     C("The pink orchid has vanished", 0.205, 0.545, 0.035, "H", "clone", [-0.06, 0.0], false, "quantity"),
     C("The hat on the bench has vanished", 0.468, 0.65, 0.034, "M", "clone", [0.075, 0.01]),
@@ -749,7 +776,9 @@ const STAGES = [
     C("The wall clock tells another time", 0.525, 0.07, 0.035, "E", "flip", 0),
     C("The jars on the shelf have lost their colour", 0.545, 0.145, 0.035, "H", "desat", 0.85),
     C("The fruit painting faces the other way", 0.545, 0.24, 0.038, "M", "flip", 0),
-    C("A stranger's apron hangs among the linen", 0.605, 0.3, 0.04, "E", "hue", 120, true),
+    C("A stranger's apron hangs among the linen", 0.605, 0.3, 0.04, "E", "recolour", [96, 112, 124, 0.8], true, "color",
+      { mx: -0.008, my: 0.03, sx: 0.62, sy: 1.55, feather: 0.4,
+        sel: { sat: [0, 0.55], lum: [0.28, 1] } }),
     C("The blue plate has changed colour", 0.725, 0.2, 0.04, "M", "swap", 0),
     C("The blue plate has vanished", 0.815, 0.2, 0.04, "M", "clone", [0.0, -0.06]),
     C("The herb picture faces the other way", 0.895, 0.185, 0.04, "M", "flip", 0),
@@ -783,7 +812,9 @@ const STAGES = [
     C("The wall sconce has vanished", 0.602, 0.36, 0.028, "H", "clone", [-0.06, 0]),
     C("The ladder faces the other way", 0.668, 0.495, 0.045, "E", "flip", 0, false, "position"),
     C("The herb bundle has vanished", 0.735, 0.325, 0.035, "M", "clone", [0.08, 0]),
-    C("The cheap vintage bottles have changed colour", 0.825, 0.39, 0.045, "E", "hue", 160, true),
+    C("The cheap vintage bottles have changed colour", 0.825, 0.39, 0.045, "E", "recolour", [172, 108, 50, 1.25], true, "color",
+      { sx: 1.18, sy: 1.08, feather: 0.42,
+        sel: { hue: [62, 175], sat: [0.14, 1], lum: [0.02, 0.7] } }),
     C("The hanging sausages have vanished", 0.945, 0.26, 0.045, "M", "clone", [-0.09, 0.05], false, "quantity"),
     C("The copper funnel has vanished", 0.94, 0.42, 0.04, "M", "clone", [-0.075, 0.01]),
     C("The ceramic jug has moved", 0.955, 0.545, 0.04, "M", "move", [-0.07, 0.03]),
@@ -805,7 +836,9 @@ const STAGES = [
   sub: "The family's glory, quietly inventoried.",
   note: "Case note — A silver cup is missing from its cabinet, and the dust around its place is undisturbed except for one clean ring. Valuables have been leaving this house piece by piece, long before tonight. The Star was only the largest of them.",
   clues: [
-    C("A silver cup is missing from the cabinet", 0.095, 0.345, 0.04, "M", "clone", [0.07, 0.01], true, "quantity"),
+    C("A silver cup is missing from the cabinet", 0.095, 0.345, 0.04, "M", "recolour", [38, 46, 40, 0.58], true, "quantity",
+      { sx: 0.92, sy: 1.18, feather: 0.32,
+        sel: { sat: [0, 0.66], lum: [0.1, 1] } }),
     C("The certificate hangs crooked", 0.045, 0.115, 0.045, "M", "tilt", 6),
     C("The stag head has darkened", 0.185, 0.16, 0.05, "E", "dark", 0.42),
     C("The rowing oars point the other way", 0.385, 0.145, 0.05, "M", "flip", 0, false, "position"),
@@ -843,7 +876,8 @@ const STAGES = [
   clues: [
     C("The top-left clock has changed tint", 0.062, 0.075, 0.045, "M", "tint", [0.7, 1.2, 1.1]),
     C("The cuckoo clock has vanished", 0.165, 0.105, 0.04, "M", "clone", [0.08, 0]),
-    C("The grandfather clock tells another time", 0.088, 0.305, 0.045, "E", "flip", 0, true),
+    C("The grandfather clock tells another time", 0.088, 0.305, 0.045, "E", "flip", 0, true, "shape",
+      { sx: 0.94, sy: 0.94, feather: 0.3 }),
     C("The pendulum bob has swung aside", 0.088, 0.605, 0.04, "M", "move", [0.06, 0]),
     C("The small round clock tells another time", 0.218, 0.205, 0.038, "M", "flip", 0),
     C("The gear cluster has vanished", 0.205, 0.4, 0.055, "E", "clone", [0.075, 0.01]),
@@ -872,7 +906,7 @@ const STAGES = [
   id: "attic", img: "assets/attic.jpg", title: "THE ATTIC",
   count: 9, time: 180, quota: { E: 2, M: 4, H: 3 },
   sub: "The Star left this house long ago.",
-  note: "Case note — A jeweller's travelling case, its lining cut to the shape of a sapphire pendant. A case shaped for the Star, brought down in spring. Consistent with the stone leaving months ago — the ledger, when we find it, will say whether it did.",
+  note: "Case note — A travelling case stands open among the trunks, its lining cut to the shape of a sapphire pendant. A case shaped for the Star, brought down in spring. Consistent with the stone leaving months ago — the ledger, when we find it, will say whether it did.",
   clues: [
     C("The stack of trunks has darkened", 0.045, 0.3, 0.05, "E", "dark", 0.5),
     C("The woman's portrait hangs crooked", 0.15, 0.375, 0.05, "E", "tilt", 7),
@@ -881,7 +915,8 @@ const STAGES = [
     C("The silk scarves have changed colour", 0.135, 0.795, 0.055, "M", "hue", 130),
     C("The yarn basket has moved", 0.055, 0.925, 0.045, "M", "move", [0.07, -0.02]),
     C("The globe faces the other way", 0.385, 0.505, 0.055, "M", "flip", 0, false),
-    C("The jeweller's travelling case has moved", 0.295, 0.615, 0.05, "M", "move", [-0.06, 0.04], true),
+    C("The travelling case lid leans at another angle", 0.09, 0.715, 0.05, "M", "tilt", 15, true, "position",
+      { sx: 1.0, sy: 1.3, feather: 0.34 }),
     C("The feathered hat has changed colour", 0.545, 0.27, 0.037, "E", "hue", 150),
     C("The dress on the mannequin has moved", 0.54, 0.47, 0.055, "E", "move", [0.06, 0]),
     C("The clock face has vanished", 0.465, 0.27, 0.037, "H", "clone", [0, 0.09]),
@@ -907,7 +942,9 @@ const STAGES = [
   sub: "Paper remembers what people deny.",
   note: "Case note — The sale ledger lies open at a different page, and the entry is plain: a sapphire pendant, sold months ago, the price entered in Edmund's own hand. On the facing page, the new insurance policy. Paper, at last, that does not lie.",
   clues: [
-    C("The sale ledger lies open at a different page", 0.375, 0.575, 0.05, "M", "flip", 0, true),
+    C("The sale ledger lies open at a different page", 0.375, 0.575, 0.05, "M", "page", [0.012, 0.016], true, "shape",
+      { sx: 1.4, sy: 0.9, feather: 0.36,
+        sel: { sat: [0, 0.52], lum: [0.4, 1] } }),
     C("The estate map hangs crooked", 0.09, 0.2, 0.055, "M", "tilt", 5),
     C("The shelf vase has vanished", 0.345, 0.225, 0.03, "H", "clone", [0.06, 0.0]),
     C("The wall clock has darkened", 0.455, 0.14, 0.04, "M", "dark", 0.45),
@@ -952,7 +989,9 @@ const STAGES = [
     C("The golden deer has darkened", 0.345, 0.46, 0.032, "M", "dark", 0.45),
     C("The floral vase has vanished", 0.41, 0.45, 0.04, "E", "clone", [0.0, -0.095]),
     C("The sailboat painting has moved", 0.405, 0.345, 0.042, "M", "move", [0.065, 0.02]),
-    C("The pendant stone is a copy", 0.315, 0.765, 0.034, "M", "copy", 0.68, true),
+    C("The pendant stone is a copy", 0.315, 0.765, 0.034, "M", "recolour", [138, 154, 176, 1.15], true, "color",
+      { my: 0.026, sx: 0.85, sy: 1.1, feather: 0.38,
+        sel: { hue: [195, 285], sat: [0.26, 1] } }),
     C("The lion statue has darkened", 0.565, 0.465, 0.045, "M", "dark", 0.5),
     C("The telescope points the other way", 0.785, 0.475, 0.06, "M", "flip", 0, false, "position"),
     C("The emerald necklace faces the other way", 0.875, 0.155, 0.045, "M", "flip", 0),
@@ -992,7 +1031,9 @@ const STAGES = [
     C("The green vase has changed colour", 0.865, 0.395, 0.045, "E", "hue", 170),
     C("The decanter has vanished", 0.93, 0.45, 0.038, "H", "clone", [0, -0.09]),
     C("The locked casket has slid aside", 0.61, 0.435, 0.045, "M", "move", [-0.07, 0]),
-    C("The hidden necklace is paste", 0.315, 0.6, 0.05, "E", "desat", 0.92, true),
+    C("The hidden necklace is paste", 0.315, 0.6, 0.05, "E", "recolour", [146, 154, 166, 0.78], true, "color",
+      { sx: 1.1, sy: 0.95, feather: 0.4,
+        sel: { sat: [0, 0.42], lum: [0.44, 1] } }),
     C("A white chess piece has moved", 0.545, 0.545, 0.038, "M", "move", [-0.07, 0.02]),
     C("A black pawn has vanished", 0.655, 0.665, 0.032, "H", "clone", [0.07, -0.02]),
     C("The dagger faces the other way", 0.885, 0.575, 0.045, "E", "flip", 0, false),
@@ -1077,10 +1118,14 @@ const ARCHIVE_NOTES = {
   cellar:     { time: "9:15 PM", testi: "The footman fetched one bottle. The rack says two were taken.",
                 desc: "The cheap vintage that refilled the decanter came from this rack — chosen by someone who knew the cellar, and knew the guests would not taste the difference." },
   clockwork:  { time: "11:00 PM", testi: "Every clock in the house was wound that morning, by the owner's own hand.",
-                desc: "One clock was set twenty minutes slow. Every alibi in this house is built on its chimes — and the chimes lie." },
+                desc: "One clock was set twenty minutes slow. Every alibi in this house is built on its chimes — and the chimes lie.",
+                detail: ["Enlarged comparison — the archived dial beside the dial tonight (the pair above, under the lens).",
+                         "Archived: the hands stand at ten past ten, as the photograph records them.",
+                         "Tonight: the hands have been put back, and the dial reads a different hour altogether.",
+                         "Whoever moved the hands needed the house to believe a different time."] },
   attic:      { time: "MONTHS AGO", testi: "The housekeeper: \u201CHis lordship had the trunks brought down in spring. Just the one.\u201D",
-                desc: "A jeweller's travelling case, empty, its lining cut to the shape of a sapphire pendant. The Star left this house long before the banquet." },
-  collection: { time: "11:00 PM", testi: "Lord Edmund: \u201CI locked the collection room myself.\u201D",
+                desc: "A travelling case stands open and empty, its lining cut to the shape of a sapphire pendant. The Star left this house long before the banquet." },
+  collection: { time: "11:00 PM", doc: "appraisal", testi: "Lord Edmund: \u201CI locked the collection room myself.\u201D",
                 desc: "The pendant in its case is a copy: its hallmark is reversed and its cut is shallower than the catalogue shows. Colour alone would prove nothing — but with the office ledger recording a sale months ago, the real Star was plainly gone before the evening began.",
                 detail: ["Enlarged comparison — archived catalogue photograph beside the pendant now in its case (the pair above, under the lens).",
                          "Catalogue, 1924: hallmark \u201CEB\u201D upright inside the bail; deep brilliant cut; stone a saturated cornflower blue.",
@@ -1092,7 +1137,7 @@ const ARCHIVE_NOTES = {
                 desc: "One white glove of the pair is gone. Alone it proves little; beside the kitchen apron it suggests a costume — or a costume's suggestion, planted for us to find." },
   trophy:     { time: "MONTHS AGO", testi: "The housekeeper: \u201CThings have been going to the saleroom since spring, sir. Quietly.\u201D",
                 desc: "A silver cup is missing from its cabinet, leaving one clean ring in the dust. Valuables have been leaving this house piece by piece for months. The Star was the largest, not the first." },
-  office:     { time: "MONTHS AGO", testi: "Thomas Ash: \u201CThe ledgers are his lordship's own hand. I only copy them fair.\u201D",
+  office:     { time: "MONTHS AGO", doc: "ledger", testi: "Thomas Ash: \u201CThe ledgers are his lordship's own hand. I only copy them fair.\u201D",
                 desc: "The sale ledger records a sapphire pendant sold months ago, priced in Edmund's own hand, with the new insurance policy entered opposite. Documents, not colour: this is corroboration.",
                 detail: ["Transcription of the open ledger, enlarged (the pair above). Left page, in Edmund's hand:",
                          "\u201C14 March 1927 — Sapphire pendant, the Star of Blackwood — sold to a private buyer — price entered and received. E.B.\u201D",
@@ -1215,10 +1260,18 @@ function applyPatch(ctx, src, clue) {
       type: "stamp", param: [-clue.param[0], -clue.param[1]] });
     return;
   }
-  const cx = clue.x * W, cy = clue.y * H;
-  const rx = clue.r * W, ry = clue.r * W * 0.92;
-  const x0 = Math.max(0, Math.floor(cx - rx)), x1 = Math.min(W - 1, Math.ceil(cx + rx));
-  const y0 = Math.max(0, Math.floor(cy - ry)), y1 = Math.min(H - 1, Math.ceil(cy + ry));
+  /* v0.6 individual mask: fitted to the object, not the click
+     point. The click centre stays where the player expects the
+     object; the mask may sit lower, stretch along a glove or a
+     ladder, or turn with a book lying at an angle. */
+  const o = clue.opts || {};
+  const cx = (clue.x + (o.mx || 0)) * W, cy = (clue.y + (o.my || 0)) * H;
+  const rx = clue.r * W * (o.sx || 1), ry = clue.r * W * 0.92 * (o.sy || 1);
+  const rot = (o.rot || 0) * Math.PI / 180;
+  const cosR = Math.cos(rot), sinR = Math.sin(rot);
+  const reach = Math.hypot(rx, ry);
+  const x0 = Math.max(0, Math.floor(cx - reach)), x1 = Math.min(W - 1, Math.ceil(cx + reach));
+  const y0 = Math.max(0, Math.floor(cy - reach)), y1 = Math.min(H - 1, Math.ceil(cy + reach));
   const w = x1 - x0 + 1, h = y1 - y0 + 1;
   const img = ctx.getImageData(x0, y0, w, h);
   const orig = src.getContext("2d").getImageData(0, 0, W, H).data;
@@ -1238,13 +1291,49 @@ function applyPatch(ctx, src, clue) {
     ring[0] += c[0]; ring[1] += c[1]; ring[2] += c[2]; ringN++;
   }
   ring = ring.map(v => v / ringN);
-  const colourOp = ["hue", "tint", "swap", "desat", "dark", "light", "copy"].includes(clue.type);
+  const colourOp = ["hue", "tint", "swap", "desat", "dark", "light", "copy", "recolour", "paste"].includes(clue.type);
   const tiltRad = clue.type === "tilt" ? (clue.param || 7) * 0.8 * Math.PI / 180 : 0;
   const cosT = Math.cos(tiltRad), sinT = Math.sin(tiltRad);
+  /* v0.6 pixel selection: how strongly a pixel belongs to the
+     object the clue names, judged by its own hue, saturation
+     and luminance. Ranges are [lo, hi]; hue wraps past 360.
+     A red-wine selection touches the wine and leaves the glass,
+     the tablecloth and the room exactly as painted. */
+  const selWeight = (r, g, b) => {
+    const sel = o.sel;
+    if (!sel) return 1;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const lum = (.299 * r + .587 * g + .114 * b) / 255;
+    const sat = mx === 0 ? 0 : (mx - mn) / mx;
+    let hue = 0;
+    if (mx !== mn) {
+      if (mx === r) hue = 60 * (((g - b) / (mx - mn)) % 6);
+      else if (mx === g) hue = 60 * ((b - r) / (mx - mn) + 2);
+      else hue = 60 * ((r - g) / (mx - mn) + 4);
+      if (hue < 0) hue += 360;
+    }
+    const band = (v, range, soft) => {
+      if (!range) return 1;
+      const [lo, hi] = range;
+      return smooth01((v - (lo - soft)) / soft) * (1 - smooth01((v - hi) / soft));
+    };
+    let wgt = band(sat, sel.sat, .18) * band(lum, sel.lum, .16);
+    if (sel.hue) {
+      const [lo, hi] = sel.hue, soft = 26;
+      const inBand = lo <= hi
+        ? band(hue, [lo, hi], soft)
+        : Math.max(band(hue, [lo, 360], soft), band(hue, [0, hi], soft));
+      /* hue means little on a near-grey pixel; do not let a
+         grey background pixel pass a colour selection */
+      wgt *= inBand * smooth01((sat - .06) / .14);
+    }
+    return wgt;
+  };
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const px = x0 + x, py = y0 + y;
-      const nx = (px - cx) / rx, ny = (py - cy) / ry;
+      const dx = px - cx, dy = py - cy;
+      const nx = (dx * cosR + dy * sinR) / rx, ny = (-dx * sinR + dy * cosR) / ry;
       /* v0.4: the mask edge itself is irregular — a deterministic
          wobble by angle, seeded by the clue's own position, so no
          patch boundary can ever read as a circle or ellipse */
@@ -1253,11 +1342,32 @@ function applyPatch(ctx, src, clue) {
                     + 0.07 * Math.sin(ang * 8 + (clue.x + clue.y) * 57);
       const q = (nx * nx + ny * ny) / (wob * wob);
       if (q >= 1) continue;
-      /* long feather: full strength only in the inner core */
-      let a = smooth01((1 - q) / 0.78);
+      /* feather: full strength in the core, melting at the edge.
+         v0.6 default is a little firmer than v0.5 so the object
+         itself reads clearly while the boundary stays invisible;
+         fitted masks may ask for a shorter or longer melt. */
+      let a = smooth01((1 - q) / (o.feather || 0.62));
       const i = (y * w + x) * 4;
       let [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-      if (colourOp || clue.type === "stamp" || clue.type === "clone") {
+      if (o.sel) {
+        /* fitted selection: only the named object's own pixels
+           change. For a stamp the object sits at the offset;
+           for a flip the page turns but the dark pen lying on
+           it, outside the selection, stays exactly as painted. */
+        const sp = clue.type === "stamp"
+          ? sample(px + clue.param[0] * W, py + clue.param[1] * H)
+          : [r, g, b];
+        a *= selWeight(sp[0], sp[1], sp[2]);
+        if (clue.type === "flip") {
+          /* the mirrored source must belong to the selection
+             too, or the pen lying on the ledger page would be
+             printed a second time, crossed over itself */
+          const mp = sample(2 * cx - px, py);
+          a *= selWeight(mp[0], mp[1], mp[2]);
+        }
+        if (clue.type === "clone" || clue.type === "stamp")
+          a = 1 - Math.pow(1 - a, 1.7);
+      } else if (colourOp || clue.type === "stamp" || clue.type === "clone") {
         /* silhouette selection from the source pixel: for a stamp
            the source sits at the offset, for colour ops in place */
         const sp = clue.type === "stamp"
@@ -1274,7 +1384,7 @@ function applyPatch(ctx, src, clue) {
         else if (clue.type === "stamp")
           a *= 0.55 + 0.45 * smooth01((distRing - 14) / 66);
         else
-          a *= 0.1 + 0.9 * smooth01((distRing - 14) / 66);
+          a *= 0.04 + 0.96 * smooth01((distRing - 14) / 66);
         if (clue.type === "clone" || clue.type === "stamp")
           a = 1 - Math.pow(1 - a, 1.7);
       }
@@ -1284,10 +1394,32 @@ function applyPatch(ctx, src, clue) {
         case "tint": {
           /* v0.5: tints were the weakest family (lamps "burning
              warmer" barely moved); amplify the shift, still
-             saturation-tamed so it stays inside the palette */
+             saturation-tamed so it stays inside the palette.
+             v0.6 amplifies a little further: several lamp and
+             lily tints were still near the edge of sight. */
           const t = [r * clue.param[0], g * clue.param[1], b * clue.param[2]];
           out = tameSaturation([r, g, b],
-            [r + (t[0] - r) * 1.6, g + (t[1] - g) * 1.6, b + (t[2] - b) * 1.6]);
+            [r + (t[0] - r) * 2.7, g + (t[1] - g) * 2.7, b + (t[2] - b) * 2.7]);
+          break;
+        }
+        case "recolour": {
+          /* dye the object a new colour while keeping the
+             painting's own light and shade: the target colour
+             is scaled by the pixel's luminance, so folds,
+             highlights and brushwork survive the change and
+             the object never reads as a flat glow. */
+          const lum = (.299 * r + .587 * g + .114 * b) / 255;
+          const k = (0.35 + 1.05 * lum) * (clue.param[3] || 1);
+          out = [clue.param[0] * k, clue.param[1] * k, clue.param[2] * k];
+          break;
+        }
+        case "paste": {
+          /* glass paste for a real stone: colour drained and
+             the surface lifted pale, as cheap glass catches
+             light where a sapphire would hold depth */
+          const lum = .299 * r + .587 * g + .114 * b, k = clue.param || 0.92;
+          const pale = lum + (235 - lum) * 0.38;
+          out = [r + (pale - r) * k, g + (pale - g) * k, b + (pale - b) * k];
           break;
         }
         case "swap": out = tameSaturation([r, g, b], [b, g, r]); break;
@@ -1306,6 +1438,15 @@ function applyPatch(ctx, src, clue) {
         case "dark": { const k = Math.max(0.12, 1 - clue.param * 1.28); out = [r * k, g * k, b * k]; break; }
         case "light": { const k = clue.param; out = [r + (255 - r) * k, g + (255 - g) * k, b + (255 - b) * k]; break; }
         case "flip": out = sample(2 * cx - px, py); break;
+        case "page": {
+          /* a different page of the same ledger: the writing
+             sits elsewhere and the paper tone shifts, while
+             the pen lying across it — outside the page
+             selection — never moves or doubles */
+          const m = sample(px + clue.param[0] * W, py + clue.param[1] * H);
+          out = [m[0] * 0.9, m[1] * 0.87, m[2] * 0.8];
+          break;
+        }
         case "tilt": out = sample(cx + (px - cx) * cosT - (py - cy) * sinT,
                                   cy + (px - cx) * sinT + (py - cy) * cosT); break;
         case "clone": out = sample(px + clue.param[0] * W, py + clue.param[1] * H); break;
@@ -1674,7 +1815,7 @@ function foundClue(c, x, y) {
       G.archive.push({ stageId: stage.id, room: stage.title, name: c.name,
         before: cropFrom(G.base, c), after: cropFrom(G.altered, c),
         desc: meta.desc || stage.note, testi: meta.testi || "", time: meta.time || "",
-        detail: meta.detail || null });
+        detail: meta.detail || null, doc: meta.doc || null });
     }
   }
   if (G.hintPulse && G.hintPulse.clue === c) G.hintPulse = null;
@@ -1750,6 +1891,111 @@ function evidenceCrop(clue) {
   return c.toDataURL("image/jpeg", .85);
 }
 
+/* ---------------- decisive documents (v0.6) ----------------
+   The two proofs the whole case turns on, drawn as documents
+   the player can actually examine: the estate ledger page and
+   the jeweller's appraisal comparing the 1924 catalogue stone
+   with the pendant recovered tonight — hallmark upright against
+   hallmark reversed, deep cut against shallow, saturated blue
+   against pale glass. Shown on the evidence board and kept in
+   the archive beside the before/after crops. */
+const docCache = {};
+function drawDocument(kind) {
+  if (docCache[kind]) return docCache[kind];
+  const c = document.createElement("canvas");
+  c.width = 920; c.height = 640;
+  const x = c.getContext("2d");
+  x.fillStyle = "#E8DCC0"; x.fillRect(0, 0, 920, 640);
+  const grad = x.createRadialGradient(460, 300, 120, 460, 320, 640);
+  grad.addColorStop(0, "rgba(255,250,235,.55)");
+  grad.addColorStop(1, "rgba(146,116,72,.35)");
+  x.fillStyle = grad; x.fillRect(0, 0, 920, 640);
+  x.strokeStyle = "#8A6D3B"; x.lineWidth = 3; x.strokeRect(18, 18, 884, 604);
+  x.lineWidth = 1; x.strokeRect(28, 28, 864, 584);
+  x.fillStyle = "#3A2C18"; x.textAlign = "center";
+  const rule = y => { x.strokeStyle = "rgba(122,94,52,.55)"; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(56, y); x.lineTo(864, y); x.stroke(); };
+  if (kind === "ledger") {
+    x.font = "600 30px Georgia, 'Times New Roman', serif";
+    x.fillText("ESTATE LEDGER — BLACKWOOD MANOR", 460, 78);
+    x.font = "italic 19px Georgia, serif"; x.fillStyle = "#5C4826";
+    x.fillText("Private accounts of Lord Edmund Blackwood, in his own hand", 460, 108);
+    rule(128);
+    x.textAlign = "left"; x.fillStyle = "#3A2C18";
+    x.font = "600 19px Georgia, serif";
+    x.fillText("DATE", 64, 162); x.fillText("ENTRY", 238, 162); x.fillText("REMARKS", 676, 162);
+    rule(176);
+    const rows = [
+      ["14 March 1927", "Sapphire pendant, the Star of", "Sold — price"],
+      ["", "Blackwood — to a private buyer.", "received.  E.B."],
+      ["2 April 1927", "Silver cup, trophy cabinet,", "Saleroom."],
+      ["", "to the saleroom.", ""],
+      ["19 May 1927", "Travelling case, lining cut for", "Brought down"],
+      ["", "a pendant, to the attic.", "from store."],
+      ["6 Dec. 1927", "Policy of insurance — one sapphire", "Sum insured:"],
+      ["", "pendant, the Star of Blackwood.", "twice the March"],
+      ["", "", "sale price."],
+    ];
+    x.font = "italic 21px Georgia, serif";
+    rows.forEach((row, i) => {
+      const y = 208 + i * 40;
+      x.fillStyle = i >= 6 ? "#6E1F1F" : "#3A2C18";
+      x.fillText(row[0], 64, y); x.fillText(row[1], 238, y); x.fillText(row[2], 676, y);
+      rule(y + 13);
+    });
+    x.textAlign = "center"; x.fillStyle = "#5C4826";
+    x.font = "italic 19px Georgia, serif";
+    x.fillText("Sold in March. Insured in December, for twice the price.", 460, 598);
+  } else {
+    x.font = "600 30px Georgia, 'Times New Roman', serif";
+    x.fillText("JEWELLER'S APPRAISAL", 460, 72);
+    x.font = "italic 19px Georgia, serif"; x.fillStyle = "#5C4826";
+    x.fillText("The Star of Blackwood — catalogue stone against the pendant recovered tonight", 460, 102);
+    rule(122);
+    x.strokeStyle = "rgba(122,94,52,.55)";
+    x.beginPath(); x.moveTo(460, 140); x.lineTo(460, 540); x.stroke();
+    const column = (cx, title, stone, hallmark, deep, note) => {
+      x.fillStyle = "#3A2C18"; x.font = "600 21px Georgia, serif";
+      x.fillText(title, cx, 168);
+      /* chain and pendant */
+      x.strokeStyle = "#7A6238"; x.lineWidth = 3;
+      x.beginPath(); x.arc(cx, 196, 74, Math.PI * 0.15, Math.PI * 0.85); x.stroke();
+      x.fillStyle = stone;
+      x.beginPath(); x.ellipse(cx, 306, 34, 42, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = "#8A6D3B"; x.lineWidth = 3; x.stroke();
+      x.fillStyle = "rgba(255,255,255,.75)";
+      x.beginPath(); x.ellipse(cx - 12, 288, 9, 15, -0.5, 0, Math.PI * 2); x.fill();
+      /* hallmark, struck in the bail */
+      x.strokeStyle = "#8A6D3B"; x.lineWidth = 2;
+      x.strokeRect(cx - 52, 372, 104, 52);
+      x.fillStyle = "#3A2C18"; x.font = "600 30px Georgia, serif";
+      x.save(); x.translate(cx, 408);
+      if (hallmark < 0) x.scale(-1, 1);
+      x.fillText("EB", 0, 0); x.restore();
+      x.font = "italic 17px Georgia, serif"; x.fillStyle = "#5C4826";
+      x.fillText(hallmark > 0 ? "hallmark upright" : "hallmark reversed", cx, 448);
+      /* cut in cross-section */
+      const topY = 478, depth = deep ? 52 : 24;
+      x.fillStyle = stone; x.strokeStyle = "#8A6D3B"; x.lineWidth = 2;
+      x.beginPath();
+      x.moveTo(cx - 62, topY); x.lineTo(cx + 62, topY);
+      x.lineTo(cx, topY + depth); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(cx - 62, topY); x.lineTo(cx - 30, topY - 14);
+      x.lineTo(cx + 30, topY - 14); x.lineTo(cx + 62, topY); x.stroke();
+      x.fillStyle = "#5C4826"; x.font = "italic 17px Georgia, serif";
+      x.fillText(note, cx, 556);
+    };
+    column(258, "CATALOGUE, 1924", "#1D3FAE", 1, true,
+      "deep brilliant cut · saturated cornflower blue");
+    column(662, "RECOVERED, 1927", "#8FA3BC", -1, false,
+      "shallow cut · pale, glassy blue");
+    x.fillStyle = "#6E1F1F"; x.font = "italic 600 20px Georgia, serif";
+    x.fillText("A copyist working from the photograph reverses the mark. This stone is a copy.", 460, 604);
+  }
+  docCache[kind] = c.toDataURL("image/jpeg", .88);
+  return docCache[kind];
+}
+
 function stageClear() {
   sfx.clear();
   const stage = STAGES[G.stageIdx % STAGES.length];
@@ -1780,6 +2026,7 @@ function stageClear() {
   const meta = ARCHIVE_NOTES[stage.id] || {};
   $("ev-detail").innerHTML = meta.detail
     ? '<div class="detail-box"><h4>ENLARGED EXAMINATION</h4>' +
+      (meta.doc ? '<img class="doc-img" alt="The decisive document, enlarged" src="' + drawDocument(meta.doc) + '">' : "") +
       meta.detail.map((p, i) => '<p' + (i > 0 && i < meta.detail.length - 1 ? ' class="ledger"' : "") + ">" + p + "</p>").join("") + "</div>"
     : "";
   $("btn-next").textContent = G.stageIdx >= STAGES.length - 1 ? "CONFRONT THE CULPRIT" : "NEXT ROOM";
@@ -2091,6 +2338,9 @@ function showArchive(from) {
       '<div><h3>' + a.name + '</h3><div class="where">' + a.room + (a.time ? " · " + a.time : "") + '</div>' +
       '<p>' + a.desc + '</p>' + (a.testi ? '<p class="testi">' + a.testi + '</p>' : "") +
       (a.detail ? '<div class="detail-box"><h4>ENLARGED EXAMINATION</h4>' +
+        ((a.doc || (ARCHIVE_NOTES[a.stageId] || {}).doc)
+          ? '<img class="doc-img" alt="The decisive document, enlarged" src="' +
+            drawDocument(a.doc || ARCHIVE_NOTES[a.stageId].doc) + '">' : "") +
         a.detail.map((p, i) => '<p' + (i > 0 && i < a.detail.length - 1 ? ' class="ledger"' : "") + ">" + p + "</p>").join("") + "</div>" : "") +
       '</div></div>'
     ).join("");
