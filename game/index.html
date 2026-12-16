@@ -16,7 +16,14 @@ body{
   color:var(--ink); font-family:Georgia,'Times New Roman',serif;
   overflow-x:hidden; user-select:none;
 }
-#app{max-width:1280px; margin:0 auto; padding:10px 14px 18px; min-height:100%; display:flex; flex-direction:column;}
+#app{max-width:1280px; margin:0 auto; padding:10px 14px 8px; height:100dvh; display:flex; flex-direction:column; overflow:hidden;}
+/* v0.4: every screen scrolls inside the viewport, so nothing is
+   ever clipped at the bottom; action rows stick to the foot of
+   the scroll area and stay reachable at any window size. */
+.screen{overflow-y:auto; overflow-x:hidden; min-height:0; scrollbar-width:thin; scrollbar-color:var(--gold) transparent; padding-bottom:14px;}
+.screen::-webkit-scrollbar{width:8px;} .screen::-webkit-scrollbar-thumb{background:rgba(197,164,109,.55);}
+.screen .btn-row{position:sticky; bottom:0; z-index:5; padding:12px 6px 10px; margin-top:auto;
+  background:linear-gradient(180deg, rgba(21,25,31,0), rgba(21,25,31,.94) 38%);}
 .deco{border:1px solid var(--gold); outline:3px double rgba(197,164,109,.45); outline-offset:3px;}
 button{
   font-family:inherit; cursor:pointer; color:var(--ink); background:var(--panel);
@@ -69,8 +76,9 @@ h1.title .thin{color:var(--gold2);}
 #timer-bar.low{background:var(--warn);}
 #combo{color:var(--gold2); font-style:italic; min-width:96px;}
 #hud button{padding:5px 8px; font-size:12.5px; letter-spacing:.06em;}
-#boards{display:flex; gap:14px; justify-content:center; align-items:flex-start;}
-.board{flex:1 1 0; max-width:618px; min-width:0;}
+#boards{display:flex; gap:14px; justify-content:center; align-items:flex-start; width:100%;}
+.board{flex:0 1 auto; width:min(618px, 48vw, calc((100dvh - 232px) * 1.3333)); min-width:0;}
+#btn-compare.on{background:var(--gold); color:#1A1409; font-weight:bold;}
 .board .label{text-align:center; letter-spacing:.34em; font-size:12.5px; color:var(--gold); padding:5px 0 6px;}
 .frame{position:relative; border:1px solid var(--gold); outline:3px double rgba(197,164,109,.4); outline-offset:3px; background:#0D1014; line-height:0;}
 .frame canvas{width:100%; height:auto; display:block; touch-action:none; cursor:crosshair;}
@@ -88,8 +96,9 @@ h2.big{font-size:clamp(28px,4.6vw,44px); letter-spacing:.14em; font-weight:norma
 .ev-card .ev-tag{font-size:11px; letter-spacing:.3em; color:var(--gold); margin-top:5px;}
 .note{max-width:780px; width:94vw; background:var(--panel2); border-left:3px solid var(--gold);
   padding:16px 22px; text-align:left; font-size:16.5px; line-height:1.65; margin-bottom:24px;}
-#thumbs{display:grid; grid-template-columns:repeat(6,1fr); gap:10px; width:min(800px,96vw); margin:2px 0 8px;}
-@media (max-width:760px){#thumbs{grid-template-columns:repeat(3,1fr);}}
+#thumbs{display:grid; grid-template-columns:repeat(8,1fr); gap:8px; width:min(1020px,96vw); margin:10px 0 8px;}
+#thumbs-title{letter-spacing:.3em; font-size:12px; color:var(--gold); margin-top:14px;}
+@media (max-width:760px){#thumbs{grid-template-columns:repeat(4,1fr);}}
 #thumbs img{width:100%; aspect-ratio:4/3; object-fit:cover; border:1px solid var(--gold); display:block;}
 #thumbs figcaption{font-size:11px; letter-spacing:.16em; color:var(--muted); margin-top:6px;}
 .score-big{font-size:clamp(34px,5vw,54px); color:var(--gold2); letter-spacing:.08em;}
@@ -101,7 +110,7 @@ h2.big{font-size:clamp(28px,4.6vw,44px); letter-spacing:.14em; font-weight:norma
 footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; padding:14px 0 4px;}
 
 /* ---------- archive / suspects / deduction ---------- */
-#scr-archive,#scr-suspects,#scr-deduce{align-items:center; padding-top:24px; text-align:center;}
+#scr-archive,#scr-suspects,#scr-deduce{align-items:center; padding-top:12px; text-align:center;}
 #arch-list{display:flex; flex-direction:column; gap:14px; width:min(920px,95vw); margin-bottom:22px;}
 .arch-card{display:flex; gap:16px; text-align:left; background:var(--panel2); border:1px solid var(--gold); padding:12px 16px; align-items:flex-start;}
 .arch-card .pair{display:flex; gap:6px; flex:0 0 auto;}
@@ -113,14 +122,19 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
 .arch-card p{font-size:15.5px; line-height:1.55; color:var(--ink);}
 .arch-card .testi{font-style:italic; color:var(--muted); margin-top:6px;}
 .arch-empty{color:var(--muted); font-style:italic; font-size:17px; padding:30px 0;}
-#suspect-grid{display:flex; gap:16px; flex-wrap:wrap; justify-content:center; width:min(1080px,96vw); margin-bottom:22px;}
-.suspect{width:248px; background:var(--panel2); border:1px solid var(--gold); padding:16px 18px; text-align:left;}
-.suspect .portrait{width:100%; aspect-ratio:3/2.65; object-fit:cover; object-position:50% 18%; display:block; border:1px solid var(--gold); margin-bottom:12px;} .suspect .mono{width:64px; height:64px; margin:0 auto 10px; border:1px solid var(--gold); border-radius:50%;
+#suspect-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; width:min(1180px,97vw); margin-bottom:14px;}
+@media (max-width:980px){#suspect-grid{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:560px){#suspect-grid{grid-template-columns:1fr;}}
+.suspect{background:var(--panel2); border:1px solid var(--gold); padding:14px 16px; text-align:left; display:flex; flex-direction:column;}
+.suspect .related{border-left:3px solid var(--gold); padding-left:8px; background:rgba(197,164,109,.10);}
+.suspect .ev-link{margin-top:auto; padding-top:8px; font-size:12.5px; letter-spacing:.1em; color:var(--gold2);}
+.suspect .portrait{width:100%; aspect-ratio:3/1.72; object-fit:cover; object-position:50% 18%; display:block; border:1px solid var(--gold); margin-bottom:12px;} .suspect .mono{width:64px; height:64px; margin:0 auto 10px; border:1px solid var(--gold); border-radius:50%;
   display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--gold2); letter-spacing:.05em;
   background:radial-gradient(circle at 50% 35%, #33404C, #1D242D);}
-.suspect h3{text-align:center; font-weight:normal; letter-spacing:.08em; color:var(--gold2); font-size:19px;}
+.suspect h3{text-align:center; font-weight:normal; letter-spacing:.08em; color:var(--gold2); font-size:19px; min-height:46px; display:flex; align-items:center; justify-content:center;}
 .suspect .role{text-align:center; font-size:11.5px; letter-spacing:.26em; color:var(--gold); margin:4px 0 12px;}
 .suspect p{font-size:14.5px; line-height:1.55; margin-bottom:8px;}
+.suspect p.motive{min-height:54px;} .suspect p.statement{min-height:66px;}
 .suspect b{color:var(--gold2); font-weight:normal; letter-spacing:.06em;}
 .deduce-box{width:min(860px,95vw); text-align:left; margin-bottom:20px;}
 .deduce-box h3{font-weight:normal; letter-spacing:.2em; color:var(--gold2); margin:20px 0 10px; font-size:18px;}
@@ -131,8 +145,18 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
 #progress-line{letter-spacing:.3em; font-size:12px; color:var(--gold); text-align:center; padding:2px 0 0;}
 #btn-lens.on{background:var(--gold); color:#1A1409; font-weight:bold;}
 #investigation-bar{margin:10px auto 0; width:min(1080px,96vw); border:1px solid var(--line); background:rgba(29,36,45,.72); padding:9px 16px; display:flex; gap:18px; flex-wrap:wrap; justify-content:center; font-size:13px; letter-spacing:.14em; color:var(--muted);} #investigation-bar b{color:var(--gold2); font-weight:normal;}
-#scr-map{align-items:center; padding-top:24px; text-align:center;}
-#manor-map{width:min(860px,96vw); margin-bottom:18px;}
+#scr-map{align-items:center; padding-top:10px; text-align:center;}
+#manor-map{width:min(980px,97vw); margin-bottom:10px;}
+#manor-map .floor{fill:rgba(29,36,45,.55); stroke:#6B5B3E; stroke-width:2;}
+#manor-map .wall{fill:#232C36; stroke:#C5A46D; stroke-width:2.2;}
+#manor-map .room.done{fill:#2E3B33;}
+#manor-map .room.current{fill:#453A22; stroke:#E8CF9E; stroke-width:3.4;}
+#manor-map .corridor{fill:rgba(197,164,109,.10); stroke:rgba(197,164,109,.35); stroke-dasharray:5 4;}
+#manor-map .door{fill:none; stroke:#E8CF9E; stroke-width:1.6;}
+#manor-map .stair{stroke:#B9AC93; stroke-width:1.6;}
+#manor-map .furn{fill:rgba(185,172,147,.35); stroke:rgba(185,172,147,.6); stroke-width:1;}
+#manor-map .floorlabel{font-size:13px; fill:#C5A46D; letter-spacing:.34em; text-anchor:start;}
+#manor-map .compass{fill:none; stroke:#C5A46D; stroke-width:1.6;}
 #manor-map .room{fill:#1D242D; stroke:#4A4234; stroke-width:1.5;}
 #manor-map .room.done{fill:#2E3B33; stroke:#7FA08A;}
 #manor-map .room.current{fill:#3A3222; stroke:#E8CF9E; stroke-width:3;}
@@ -150,7 +174,7 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
 }
 @media (max-width:760px){
   #boards{flex-direction:column; align-items:center; gap:6px;}
-  .board{width:min(430px,88vw);}
+  .board{width:min(430px,88vw, calc((100dvh - 250px) * 0.6667));}
   #progress-line{font-size:10px; letter-spacing:.1em;}
   #investigation-bar{display:none;}
   #timer-wrap{width:74px;}
@@ -177,7 +201,7 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
     <img id="title-art" src="assets/collection.jpg" alt="The private collection room of Blackwood Manor">
     <div class="fan">&#10022; &#10022; &#10022;</div>
     <div class="mode-row">
-      <button class="mode-btn primary" id="btn-story"><b>STORY MODE</b><span>Twelve rooms &middot; four acts &middot; name the culprit</span></button>
+      <button class="mode-btn primary" id="btn-story"><b>STORY MODE</b><span>Sixteen rooms &middot; four acts &middot; name the culprit</span></button>
       <button class="mode-btn" id="btn-casual"><b>CASUAL</b><span>No time limit &middot; study at leisure</span></button>
       <button class="mode-btn" id="btn-endless"><b>ENDLESS</b><span id="endless-note">Solve the case to unlock</span></button>
     </div>
@@ -198,7 +222,7 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
     <div class="panel deco">
       <h2>HOW TO PLAY</h2>
       <p>The Star of Blackwood, a priceless sapphire, vanished during last night&rsquo;s banquet.
-      For each of the twelve rooms you are shown the <b>ARCHIVED EVIDENCE</b> photograph beside the
+      For each of the sixteen rooms you are shown the <b>ARCHIVED EVIDENCE</b> photograph beside the
       <b>CURRENT EVIDENCE</b> &mdash; the scene as it stands now. Someone has disturbed every room,
       and not every disturbance means what it seems.</p>
       <ul>
@@ -210,8 +234,9 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
         <li>One clue in each room is <b>story-critical</b> &mdash; it is always there, and it is kept in your <b>Evidence Archive</b>.</li>
         <li>After the final room, <b>you</b> make the accusation: the culprit, the method, the motive, and the decisive evidence. Short deductions between acts test what the evidence really proves.</li>
         <li>Drag to move the lens without answering; a clean tap records a find.</li>
+        <li>The <b>COMPARE</b> button flips the right picture between the archived and current scene in the same place &mdash; tap it back and forth and watch what changes.</li>
       </ul>
-      <p>Keys: <b>H</b> hint &middot; <b>L</b> lens &middot; <b>P</b> pause &middot; <b>Esc</b> pause.</p>
+      <p>Keys: <b>H</b> hint &middot; <b>L</b> lens &middot; <b>C</b> compare &middot; <b>P</b> pause &middot; <b>Esc</b> pause.</p>
       <div class="center"><button class="primary" id="btn-how-back">BACK TO THE CASE</button></div>
     </div>
   </section>
@@ -227,6 +252,7 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
       <div class="stat" id="hud-time-label">TIME<b id="hud-time">100</b></div>
       <div id="timer-wrap"><div id="timer-bar"></div></div>
       <button id="btn-lens">LENS</button>
+      <button id="btn-compare">COMPARE</button>
       <button id="btn-hint">HINT (2)</button>
       <button id="btn-archive-play">ARCHIVE</button>
       <button id="btn-map-play">MAP</button>
@@ -239,7 +265,7 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
         <div class="frame"><canvas id="cv-left" width="1024" height="768"></canvas></div>
       </div>
       <div class="board">
-        <div class="label">CURRENT EVIDENCE</div>
+        <div class="label" id="label-right">CURRENT EVIDENCE</div>
         <div class="frame"><canvas id="cv-right" width="1024" height="768"></canvas></div>
       </div>
     </div>
@@ -292,7 +318,7 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
   <section id="scr-deduce" class="screen">
     <div class="eyebrow">Act IV &middot; The Truth</div>
     <h2 class="big">MAKE YOUR ACCUSATION</h2>
-    <div class="sub">Twelve rooms, twelve pieces of evidence. Culprit, method, motive, proof — the household is waiting, detective.</div>
+    <div class="sub">Sixteen rooms, sixteen pieces of evidence. Culprit, method, motive, proof — the household is waiting, detective.</div>
     <div class="deduce-box">
       <h3>I. WHO STAGED THE THEFT?</h3>
       <div class="opt-row" id="opt-culprit"></div>
@@ -343,8 +369,6 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
     <div class="eyebrow">The copy is recovered &mdash; and the fraud exposed</div>
     <h2 class="big">CASE SOLVED</h2>
     <div class="sub" id="result-truth"></div>
-    <div id="timeline"></div>
-    <div id="thumbs"></div>
     <div class="score-big" id="result-score">0</div>
     <div class="rank" id="result-rank">DETECTIVE</div>
     <div class="btn-row">
@@ -352,9 +376,13 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
       <button id="btn-result-again">PLAY AGAIN</button>
       <button id="btn-result-title">TITLE</button>
     </div>
+    <div id="thumbs-title">THE SIXTEEN ROOMS, AS ARCHIVED</div>
+    <div id="thumbs"></div>
+    <div id="thumbs-title">THE NIGHT, IN ORDER &mdash; TIMES ARE WHEN EACH PIECE OF EVIDENCE WAS PLANTED OR SPOKEN OF, AS RECORDED IN THE ARCHIVE</div>
+    <div id="timeline"></div>
   </section>
 
-  <footer>THE IMPOSSIBLE CASE &middot; AN ORIGINAL MYSTERY IN TWELVE ROOMS</footer>
+  <footer>THE IMPOSSIBLE CASE &middot; AN ORIGINAL MYSTERY IN SIXTEEN ROOMS</footer>
 </div>
 
 <div id="pause-veil">
@@ -459,6 +487,43 @@ const STAGES = [
   ]
 },
 {
+  id: "billiard", img: "assets/billiard.jpg", title: "THE BILLIARD ROOM",
+  count: 8, time: 150, quota: { E: 2, M: 4, H: 2 },
+  sub: "A game was finished here. By whom?",
+  note: "Case note — The scoreboard shows a completed game, chalked in a hand that pressed hard on the downstrokes. Edmund swore he never left the banquet table. A finished game needs two players — or one man staging an evening he never had.",
+  clues: [
+    C("The scoreboard markers are reversed", 0.381, 0.332, 0.034, "M", "flip", 0, true),
+    C("The hanging lamp has dimmed", 0.52, 0.105, 0.055, "E", "dark", 0.42),
+    C("The sporting print hangs crooked", 0.835, 0.175, 0.055, "M", "tilt", 6),
+    C("The horse painting hangs crooked", 0.66, 0.21, 0.045, "H", "tilt", -6),
+    C("The trophy cup has vanished", 0.625, 0.305, 0.035, "M", "clone", [-0.07, 0.01]),
+    C("The horse statue faces the other way", 0.685, 0.335, 0.032, "H", "flip", 0),
+    C("The mantel clock tells another time", 0.845, 0.27, 0.032, "M", "flip", 0),
+    C("The candlesticks have dimmed", 0.755, 0.27, 0.03, "H", "dark", 0.5),
+    C("The lilies changed colour", 0.905, 0.27, 0.04, "E", "tint", [1.05, 0.74, 0.86]),
+    C("The floor lamp has dimmed", 0.975, 0.345, 0.045, "E", "dark", 0.5),
+    C("The fire has died down", 0.845, 0.405, 0.05, "E", "dark", 0.5),
+    C("The cues in the rack have vanished", 0.525, 0.3, 0.04, "M", "clone", [0.07, 0.0]),
+    C("The palm leaves darkened", 0.335, 0.36, 0.05, "E", "dark", 0.5),
+    C("The curtain pattern is reversed", 0.245, 0.3, 0.05, "M", "flip", 0),
+    C("The framed photograph has vanished", 0.115, 0.3, 0.03, "H", "clone", [0.06, 0.01]),
+    C("The armchair cushion has been turned around", 0.145, 0.565, 0.045, "E", "flip", 0, false, "position"),
+    C("The glasses on the side table have vanished", 0.09, 0.66, 0.035, "M", "clone", [0.07, 0.02]),
+    C("The plaid throw has darkened", 0.09, 0.82, 0.05, "E", "dark", 0.42),
+    C("The red billiard ball has moved", 0.545, 0.545, 0.028, "H", "move", [0.07, 0.025]),
+    C("The cues on the table point the other way", 0.6, 0.575, 0.05, "M", "flip", 0, false, "position"),
+    C("The triangle rack has vanished", 0.555, 0.515, 0.035, "M", "clone", [0.07, 0.01]),
+    C("The chalk cube has vanished", 0.455, 0.61, 0.025, "H", "clone", [0.06, 0.02]),
+    C("The cue case faces the other way", 0.36, 0.88, 0.05, "M", "flip", 0),
+    C("The triangle on the floor has vanished", 0.555, 0.925, 0.04, "M", "clone", [0.07, 0.0]),
+    C("The newspaper has been turned over", 0.635, 0.835, 0.045, "M", "flip", 0),
+    C("The teacup has vanished", 0.775, 0.87, 0.035, "H", "clone", [0.06, 0.02]),
+    C("The open book faces the other way", 0.87, 0.905, 0.04, "M", "flip", 0),
+    C("The red ball on the floor is missing", 0.655, 0.875, 0.028, "H", "clone", [0.06, 0.01], false, "quantity"),
+    C("The sofa cushion has been turned around", 0.955, 0.62, 0.05, "E", "flip", 0, false, "position"),
+  ]
+},
+{
   id: "library", img: "assets/library.jpg", title: "THE SILENT LIBRARY",
   count: 7, time: 130, quota: { E: 3, M: 3, H: 1 },
   sub: "Someone read by firelight — and lied about it.",
@@ -467,7 +532,7 @@ const STAGES = [
     C("The dog statue darkened", 0.115, 0.125, 0.045, "M", "dark", 0.5),
     C("The sunburst frame faces the other way", 0.125, 0.245, 0.036, "M", "flip", 0),
     C("The lilies changed colour", 0.125, 0.4, 0.045, "E", "tint", [1.02, 0.72, 0.88]),
-    C("The green lamp changed colour", 0.18, 0.485, 0.05, "E", "swap", 0),
+    C("The green lamp changed colour", 0.18, 0.485, 0.05, "E", "hue", 70),
     C("One of the top-shelf books is missing", 0.27, 0.125, 0.045, "M", "clone", [0.075, 0.01], false, "quantity"),
     C("The shelf urn has vanished", 0.29, 0.285, 0.032, "M", "clone", [0.075, 0.01]),
     C("The ocean liner painting hangs crooked", 0.48, 0.19, 0.06, "M", "tilt", 7),
@@ -539,7 +604,7 @@ const STAGES = [
     C("The small painting hangs crooked", 0.44, 0.325, 0.035, "H", "tilt", -7),
     C("The table lamp burns warmer", 0.38, 0.43, 0.04, "E", "tint", [1.16, 0.92, 0.68]),
     C("The harp has grown darker", 0.17, 0.525, 0.05, "E", "dark", 0.5),
-    C("The cello faces the other way", 0.3, 0.545, 0.045, "E", "flip", 0, false),
+    C("The cello varnish has darkened", 0.3, 0.545, 0.042, "E", "dark", 0.42),
     C("The sheet music on the stand has vanished", 0.235, 0.6, 0.038, "M", "clone", [-0.06, 0.04]),
     C("The violin has vanished", 0.07, 0.645, 0.045, "M", "clone", [0.075, 0.01]),
     C("The table lamp has vanished", 0.088, 0.53, 0.033, "M", "clone", [-0.06, -0.03]),
@@ -554,8 +619,44 @@ const STAGES = [
     C("The palm pot has vanished", 0.945, 0.625, 0.04, "M", "clone", [0.0, 0.07]),
     C("The trumpet has vanished", 0.105, 0.815, 0.045, "E", "clone", [0.075, 0.01]),
     C("The teacup has vanished", 0.045, 0.875, 0.03, "H", "clone", [0.06, 0.02]),
-    C("The sheet music on the floor has vanished", 0.29, 0.915, 0.05, "M", "clone", [0.075, 0.01]),
-    C("The violin case has vanished", 0.415, 0.835, 0.045, "H", "clone", [0.075, 0.01]),
+    C("The sheet music on the floor has been turned over", 0.29, 0.915, 0.045, "M", "flip", 0),
+    C("The violin case leather changed colour", 0.415, 0.835, 0.04, "H", "tint", [0.72, 0.82, 1.05]),
+  ]
+},
+{
+  id: "dressing", img: "assets/dressing.jpg", title: "THE DRESSING ROOM",
+  count: 8, time: 150, quota: { E: 2, M: 4, H: 2 },
+  sub: "Someone dressed for a part tonight.",
+  note: "Case note — One white glove of the pair on the chaise is gone. A single glove proves little on its own; it is the pairing with the kitchen apron that should interest us. Someone may have dressed as staff — or wants us to think so.",
+  clues: [
+    C("One white glove is missing from the chaise", 0.576, 0.814, 0.04, "M", "clone", [0.07, 0.01], true, "quantity"),
+    C("The hat boxes changed colour", 0.065, 0.16, 0.045, "E", "tint", [0.82, 0.9, 1.08]),
+    C("The wide hat faces the other way", 0.165, 0.17, 0.045, "M", "flip", 0),
+    C("The fashion portrait hangs crooked", 0.16, 0.105, 0.045, "M", "tilt", 6),
+    C("The wall sconce has dimmed", 0.255, 0.19, 0.03, "H", "dark", 0.5),
+    C("The pink gown changed colour", 0.105, 0.475, 0.045, "E", "hue", 100),
+    C("The blue gown has darkened", 0.17, 0.475, 0.045, "M", "dark", 0.45),
+    C("The handbag on the floor has vanished", 0.19, 0.785, 0.035, "M", "clone", [0.07, 0.01]),
+    C("The shoes point the other way", 0.11, 0.845, 0.04, "M", "flip", 0),
+    C("The jewellery box has vanished", 0.285, 0.875, 0.04, "M", "clone", [0.07, 0.01]),
+    C("The gloves on the rug have vanished", 0.305, 0.925, 0.035, "H", "clone", [0.06, 0.0]),
+    C("The lace handkerchief faces the other way", 0.39, 0.94, 0.04, "H", "flip", 0),
+    C("The silver tray has vanished", 0.39, 0.815, 0.04, "M", "clone", [0.07, 0.01]),
+    C("The gloves on the stool have vanished", 0.475, 0.625, 0.04, "M", "clone", [0.07, 0.02]),
+    C("The vanity lamp burns warmer", 0.495, 0.385, 0.04, "E", "tint", [1.16, 0.92, 0.68]),
+    C("One perfume bottle is missing", 0.555, 0.465, 0.032, "H", "clone", [0.06, 0.01], false, "quantity"),
+    C("The pearl necklace has vanished", 0.585, 0.505, 0.032, "H", "clone", [0.06, 0.02]),
+    C("The hand mirror faces the other way", 0.62, 0.475, 0.035, "M", "flip", 0),
+    C("The little clock tells another time", 0.725, 0.495, 0.032, "M", "flip", 0),
+    C("The vanity flowers changed colour", 0.695, 0.44, 0.04, "E", "tint", [1.05, 0.74, 0.86]),
+    C("The chaise cushion has been turned around", 0.745, 0.635, 0.05, "E", "flip", 0, false, "position"),
+    C("The fur stole has darkened", 0.63, 0.79, 0.05, "M", "dark", 0.42),
+    C("The teacup has vanished", 0.725, 0.905, 0.032, "H", "clone", [0.06, 0.02]),
+    C("One pair of shoes is missing from the rack", 0.925, 0.75, 0.04, "M", "clone", [-0.06, 0.02], false, "quantity"),
+    C("The blue shoes have vanished", 0.905, 0.925, 0.04, "M", "clone", [-0.07, 0.0]),
+    C("The screen pattern is reversed", 0.935, 0.4, 0.05, "M", "flip", 0),
+    C("The portrait hangs crooked", 0.815, 0.17, 0.045, "M", "tilt", -6),
+    C("The lilies changed colour", 0.83, 0.52, 0.04, "E", "tint", [1.05, 0.74, 0.86]),
   ]
 },
 {
@@ -658,6 +759,42 @@ const STAGES = [
   ]
 },
 {
+  id: "trophy", img: "assets/trophy.jpg", title: "THE TROPHY GALLERY",
+  count: 9, time: 180, quota: { E: 2, M: 4, H: 3 },
+  sub: "The family's glory, quietly inventoried.",
+  note: "Case note — A silver cup is missing from its cabinet, and the dust around its place is undisturbed except for one clean ring. Valuables have been leaving this house piece by piece, long before tonight. The Star was only the largest of them.",
+  clues: [
+    C("A silver cup is missing from the cabinet", 0.095, 0.345, 0.04, "M", "clone", [0.07, 0.01], true, "quantity"),
+    C("The certificate hangs crooked", 0.045, 0.115, 0.045, "M", "tilt", 6),
+    C("The stag head has darkened", 0.185, 0.16, 0.05, "E", "dark", 0.42),
+    C("The rowing oars point the other way", 0.385, 0.145, 0.05, "M", "flip", 0, false, "position"),
+    C("The crossed swords are reversed", 0.27, 0.27, 0.045, "M", "flip", 0),
+    C("The framed certificate hangs crooked", 0.175, 0.345, 0.04, "H", "tilt", -6),
+    C("One of the medals is missing", 0.285, 0.52, 0.04, "M", "clone", [0.06, 0.01], false, "quantity"),
+    C("The table lamp burns warmer", 0.165, 0.47, 0.04, "E", "tint", [1.16, 0.92, 0.68]),
+    C("The decanter has vanished", 0.11, 0.765, 0.035, "M", "clone", [0.07, 0.01]),
+    C("The photograph album faces the other way", 0.075, 0.845, 0.045, "M", "flip", 0),
+    C("The green chair cushion has been turned around", 0.225, 0.71, 0.045, "E", "flip", 0, false, "position"),
+    C("The cricket bat leans the other way", 0.335, 0.71, 0.04, "M", "flip", 0, false, "position"),
+    C("The red ball has vanished", 0.325, 0.845, 0.03, "H", "clone", [0.06, 0.01]),
+    C("The wicket-keeping gloves have vanished", 0.405, 0.71, 0.04, "H", "clone", [0.07, 0.01]),
+    C("The marble bust faces the other way", 0.355, 0.395, 0.04, "M", "flip", 0),
+    C("A trophy in the cabinet has vanished", 0.415, 0.27, 0.035, "H", "clone", [0.06, 0.01]),
+    C("The grandfather clock tells another time", 0.555, 0.315, 0.04, "M", "flip", 0),
+    C("The fire has died down", 0.645, 0.405, 0.05, "E", "dark", 0.5),
+    C("The suit of armour faces the other way", 0.795, 0.4, 0.05, "M", "flip", 0, false, "position"),
+    C("The telescope points the other way", 0.885, 0.5, 0.05, "M", "flip", 0, false, "position"),
+    C("The globe faces the other way", 0.945, 0.565, 0.045, "E", "flip", 0),
+    C("The bust faces the other way", 0.975, 0.69, 0.04, "M", "flip", 0),
+    C("The table lamp has dimmed", 0.725, 0.745, 0.04, "E", "dark", 0.5),
+    C("The silver tray has vanished", 0.845, 0.855, 0.04, "M", "clone", [0.06, 0.02]),
+    C("The book on the table faces the other way", 0.885, 0.925, 0.04, "M", "flip", 0),
+    C("The binoculars have vanished", 0.5, 0.925, 0.035, "H", "clone", [0.06, 0.0]),
+    C("The cup on the carpet has vanished", 0.395, 0.9, 0.032, "H", "clone", [0.06, 0.01]),
+    C("The stack of books faces the other way", 0.585, 0.915, 0.045, "M", "flip", 0),
+  ]
+},
+{
   id: "clockwork", img: "assets/clockwork.jpg", title: "THE CLOCKWORK ROOM",
   count: 9, time: 170, quota: { E: 2, M: 4, H: 3 },
   sub: "Every alibi in this house is built on its chimes.",
@@ -724,27 +861,66 @@ const STAGES = [
   ]
 },
 {
+  id: "office", img: "assets/office.jpg", title: "THE ESTATE OFFICE",
+  count: 9, time: 180, quota: { E: 2, M: 4, H: 3 },
+  sub: "Paper remembers what people deny.",
+  note: "Case note — The sale ledger lies open at a different page, and the entry is plain: a sapphire pendant, sold months ago, the price entered in Edmund's own hand. On the facing page, the new insurance policy. Paper, at last, that does not lie.",
+  clues: [
+    C("The sale ledger lies open at a different page", 0.375, 0.575, 0.05, "M", "flip", 0, true),
+    C("The estate map hangs crooked", 0.09, 0.2, 0.055, "M", "tilt", 5),
+    C("The shelf vase has vanished", 0.345, 0.225, 0.03, "H", "clone", [0.06, 0.0]),
+    C("The wall clock has darkened", 0.455, 0.14, 0.04, "M", "dark", 0.45),
+    C("The landscape painting hangs crooked", 0.415, 0.255, 0.04, "M", "tilt", 6),
+    C("The wall sconce has dimmed", 0.485, 0.245, 0.03, "H", "dark", 0.5),
+    C("The desk lamp burns warmer", 0.195, 0.5, 0.045, "E", "tint", [1.16, 0.92, 0.68]),
+    C("The stack of ledgers changed colour", 0.255, 0.625, 0.045, "E", "hue", 90),
+    C("The inkwell has vanished", 0.365, 0.635, 0.03, "H", "clone", [0.06, 0.02]),
+    C("The wax seal stamp has vanished", 0.425, 0.645, 0.028, "H", "clone", [0.06, 0.02]),
+    C("The loose papers face the other way", 0.475, 0.635, 0.04, "M", "flip", 0),
+    C("The typewriter faces the other way", 0.475, 0.555, 0.04, "M", "flip", 0),
+    C("The telephone faces the other way", 0.565, 0.575, 0.04, "M", "flip", 0),
+    C("The little globe has vanished", 0.675, 0.215, 0.035, "M", "clone", [0.06, 0.01]),
+    C("The safe dial is reversed", 0.705, 0.365, 0.04, "M", "flip", 0),
+    C("One document box is missing", 0.795, 0.415, 0.04, "M", "clone", [0.06, 0.01], false, "quantity"),
+    C("A filing drawer catches the light", 0.79, 0.58, 0.035, "H", "light", 0.3),
+    C("The umbrellas lean the other way", 0.855, 0.6, 0.04, "M", "flip", 0, false, "position"),
+    C("The hat faces the other way", 0.935, 0.245, 0.04, "M", "flip", 0),
+    C("The coat has darkened", 0.96, 0.42, 0.05, "E", "dark", 0.45),
+    C("The palm leaves darkened", 0.885, 0.48, 0.045, "M", "dark", 0.5),
+    C("The floor lamp burns warmer", 0.965, 0.68, 0.045, "E", "tint", [1.16, 0.92, 0.68]),
+    C("The decanter has vanished", 0.915, 0.86, 0.035, "M", "clone", [-0.06, 0.02]),
+    C("The teacup has vanished", 0.285, 0.835, 0.032, "H", "clone", [0.06, 0.02]),
+    C("The pocket watch has vanished", 0.245, 0.885, 0.03, "H", "clone", [0.06, 0.01]),
+    C("The leather case faces the other way", 0.405, 0.94, 0.05, "M", "flip", 0),
+    C("One stack of papers is missing", 0.525, 0.9, 0.045, "M", "clone", [0.07, 0.0], false, "quantity"),
+    C("The map on the floor faces the other way", 0.715, 0.835, 0.05, "M", "flip", 0),
+    C("The waste basket has vanished", 0.565, 0.815, 0.04, "M", "clone", [0.07, 0.01]),
+    C("The chair cushion has been turned around", 0.305, 0.555, 0.045, "E", "flip", 0, false, "position"),
+    C("The green throw changed colour", 0.325, 0.475, 0.04, "E", "hue", 100),
+  ]
+},
+{
   id: "collection", img: "assets/collection.jpg", title: "THE PRIVATE COLLECTION",
   count: 9, time: 180, quota: { E: 2, M: 4, H: 3 },
   sub: "Every treasure accounted for — except one.",
-  note: "Case note — The sapphire pendant in its case is a copy: the stone's colour is wrong under lamplight. The real Star of Blackwood left this room long before the banquet. The theft was staged to hide an earlier one.",
+  note: "Case note — Colour alone proves nothing, so look closer: the pendant's hallmark is struck the wrong way round and its cut is shallower than the catalogue photograph. Set beside the estate office ledger, the conclusion is hard to escape — this stone is a copy, and the real Star left long before the banquet.",
   clues: [
     C("The blue-and-white vase has vanished", 0.095, 0.45, 0.045, "E", "clone", [0.075, 0.01]),
     C("The marble bust faces the other way", 0.19, 0.415, 0.045, "M", "flip", 0, false),
     C("The gilt clock tells another time", 0.29, 0.4, 0.042, "M", "flip", 0),
-    C("The golden deer changed colour", 0.345, 0.46, 0.032, "M", "swap", 0),
+    C("The golden deer has darkened", 0.345, 0.46, 0.032, "M", "dark", 0.45),
     C("The floral vase has vanished", 0.41, 0.45, 0.04, "E", "clone", [0.075, 0.01]),
     C("The sailboat painting has moved", 0.405, 0.345, 0.042, "M", "move", [0.065, 0.02]),
-    C("The pendant stone is a copy", 0.315, 0.765, 0.052, "M", "hue", 160, true),
+    C("The pendant stone is a copy", 0.315, 0.765, 0.034, "M", "desat", 0.72, true),
     C("The lion statue darkened", 0.565, 0.465, 0.045, "M", "dark", 0.5),
     C("The telescope points the other way", 0.785, 0.475, 0.06, "M", "flip", 0, false, "position"),
     C("The emerald necklace faces the other way", 0.875, 0.155, 0.045, "M", "flip", 0),
     C("The tiara has vanished", 0.845, 0.205, 0.036, "H", "clone", [-0.075, 0.01]),
-    C("The jeweled eggs changed colour", 0.885, 0.315, 0.045, "M", "hue", 140),
+    C("The jeweled eggs changed colour", 0.885, 0.315, 0.04, "M", "tint", [0.88, 0.8, 1.02]),
     C("The tall vase faces the other way", 0.695, 0.415, 0.038, "E", "flip", 0, false),
     C("One of the coin tray is missing", 0.205, 0.905, 0.052, "M", "clone", [0.075, 0.01], false, "quantity"),
-    C("The magnifying glass changed colour", 0.425, 0.865, 0.042, "M", "swap", 0),
-    C("The white gloves have vanished", 0.415, 0.705, 0.038, "M", "clone", [0.07, -0.02]),
+    C("The magnifying glass has darkened", 0.425, 0.865, 0.042, "M", "dark", 0.4),
+    C("The white gloves point the other way", 0.415, 0.705, 0.036, "M", "flip", 0),
     C("The catalogue has moved", 0.545, 0.685, 0.058, "M", "move", [-0.065, 0.02]),
     C("The pearl bracelet has vanished", 0.855, 0.855, 0.038, "H", "clone", [-0.075, 0.01]),
     C("The tiara on the table darkened", 0.935, 0.815, 0.04, "H", "dark", 0.5),
@@ -775,7 +951,7 @@ const STAGES = [
     C("The green vase changes colour", 0.865, 0.395, 0.045, "E", "hue", 170),
     C("The decanter vanishes", 0.93, 0.45, 0.038, "H", "clone", [0, -0.09]),
     C("The locked casket slides aside", 0.61, 0.435, 0.045, "M", "move", [-0.07, 0]),
-    C("The hidden necklace is paste", 0.315, 0.6, 0.05, "E", "swap", 0, true),
+    C("The hidden necklace is paste", 0.315, 0.6, 0.05, "E", "desat", 0.7, true),
     C("A white chess piece moves", 0.545, 0.545, 0.038, "M", "move", [-0.07, 0.02]),
     C("A black pawn vanishes", 0.655, 0.665, 0.032, "H", "clone", [0.07, -0.02]),
     C("The dagger flips direction", 0.885, 0.575, 0.045, "E", "flip", 0, false),
@@ -791,7 +967,7 @@ const STAGES = [
 },
 ];
 
-const TRUTH = "The truth: Lord Blackwood sold the real Star of Blackwood months ago to pay the estate\u2019s debts, then staged its theft \u2014 a copied pendant in the case, a paste necklace planted to be found, a resealed letter, a missing key \u2014 to claim insurance worth twice the stone. What is recovered tonight is not the Star but the copy, and with it the proof of fraud. The ordinary disturbances in each room were the household\u2019s own untidiness; only the twelve story-critical clues were planted. The impossible case was impossible because there was never a thief at all.";
+const TRUTH = "The truth: Lord Blackwood sold the real Star of Blackwood months ago to pay the estate\u2019s debts, then staged its theft \u2014 a copied pendant in the case, a paste necklace planted to be found, a resealed letter, a missing key \u2014 to claim insurance worth twice the stone. What is recovered tonight is not the Star but the copy, and with it the proof of fraud. The ordinary disturbances in each room were the household\u2019s own untidiness; only the sixteen story-critical clues were planted. The impossible case was impossible because there was never a thief at all.";
 
 
 /* ---------------- suspects & deduction ---------------- */
@@ -833,7 +1009,7 @@ const DEDUCTION = {
     ["scandal", "To create a scandal and ruin the season"],
   ],
   proof: [
-    ["pendant", "The pendant in its case is a copy — the real stone was already gone"],
+    ["pendant", "The copy pendant (reversed hallmark, shallow cut) together with the office ledger recording the sale"],
     ["key", "The missing key on the foyer board"],
     ["wine", "The decanter refilled with a cheaper vintage"],
     ["necklace", "The paste necklace hidden in the chamber"],
@@ -864,7 +1040,15 @@ const ARCHIVE_NOTES = {
   attic:      { time: "MONTHS AGO", testi: "The housekeeper: \u201CHis lordship had the trunks brought down in spring. Just the one.\u201D",
                 desc: "A jeweller's travelling case, empty, its lining cut to the shape of a sapphire pendant. The Star left this house long before the banquet." },
   collection: { time: "11:00 PM", testi: "Lord Edmund: \u201CI locked the collection room myself.\u201D",
-                desc: "The pendant in its case is a copy — the stone's colour is wrong under lamplight. The real Star was gone before the evening began. This is the decisive evidence." },
+                desc: "The pendant in its case is a copy: its hallmark is reversed and its cut is shallower than the catalogue shows. Colour alone would prove nothing — but with the office ledger recording a sale months ago, the real Star was plainly gone before the evening began." },
+  billiard:   { time: "9:45 PM", testi: "Edmund: \u201CI never left the banquet table.\u201D The scoreboard disagrees.",
+                desc: "A completed game is chalked on the scoreboard in a hard-pressed hand. That proves a game was recorded, not who held the cue — but it sits badly beside a claim never to have left the table." },
+  dressing:   { time: "10:15 PM", testi: "Vera's maid: \u201CHer ladyship's gloves were a pair at ten. I laid them out myself.\u201D",
+                desc: "One white glove of the pair is gone. Alone it proves little; beside the kitchen apron it suggests a costume — or a costume's suggestion, planted for us to find." },
+  trophy:     { time: "MONTHS AGO", testi: "The housekeeper: \u201CThings have been going to the saleroom since spring, sir. Quietly.\u201D",
+                desc: "A silver cup is missing from its cabinet, leaving one clean ring in the dust. Valuables have been leaving this house piece by piece for months. The Star was the largest, not the first." },
+  office:     { time: "MONTHS AGO", testi: "Thomas Ash: \u201CThe ledgers are his lordship's own hand. I only copy them fair.\u201D",
+                desc: "The sale ledger records a sapphire pendant sold months ago, priced in Edmund's own hand, with the new insurance policy entered opposite. Documents, not colour: this is corroboration." },
   chamber:    { time: "TONIGHT", testi: "No servant knew this room existed. Only the family did.",
                 desc: "A paste necklace, made to be found. The final prop in a performance staged for the insurance company." },
 };
@@ -958,7 +1142,7 @@ function smooth01(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * 
 function tameSaturation(orig, out) {
   const sat = c => Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]);
   const so = sat(orig), sn = sat(out);
-  const cap = so * 1.18 + 14;
+  const cap = so * 1.05 + 8;
   if (sn <= cap || sn === 0) return out;
   const lum = .299 * out[0] + .587 * out[1] + .114 * out[2];
   const k = cap / sn;
@@ -1012,20 +1196,26 @@ function applyPatch(ctx, src, clue) {
     for (let x = 0; x < w; x++) {
       const px = x0 + x, py = y0 + y;
       const nx = (px - cx) / rx, ny = (py - cy) / ry;
-      const q = nx * nx + ny * ny;
+      /* v0.4: the mask edge itself is irregular — a deterministic
+         wobble by angle, seeded by the clue's own position, so no
+         patch boundary can ever read as a circle or ellipse */
+      const ang = Math.atan2(ny, nx);
+      const wob = 1 + 0.16 * Math.sin(ang * 3 + clue.x * 40) + 0.11 * Math.sin(ang * 5 - clue.y * 34)
+                    + 0.07 * Math.sin(ang * 8 + (clue.x + clue.y) * 57);
+      const q = (nx * nx + ny * ny) / (wob * wob);
       if (q >= 1) continue;
       /* long feather: full strength only in the inner core */
-      let a = smooth01((1 - q) / 0.72);
+      let a = smooth01((1 - q) / 0.78);
       const i = (y * w + x) * 4;
       let [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-      if (colourOp || clue.type === "stamp") {
+      if (colourOp || clue.type === "stamp" || clue.type === "clone") {
         /* silhouette selection from the source pixel: for a stamp
            the source sits at the offset, for colour ops in place */
         const sp = clue.type === "stamp"
           ? sample(px + clue.param[0] * W, py + clue.param[1] * H)
           : [r, g, b];
         const distRing = Math.hypot(sp[0] - ring[0], sp[1] - ring[1], sp[2] - ring[2]);
-        a *= 0.22 + 0.78 * smooth01((distRing - 16) / 74);
+        a *= (clue.type === "clone" ? 0.74 : 0.1) + (clue.type === "clone" ? 0.26 : 0.9) * smooth01((distRing - 14) / 66);
       }
       let out;
       switch (clue.type) {
@@ -1090,7 +1280,7 @@ const G = {
   playing: false, paused: false, raf: 0, lastTick: 0,
   img: null, base: null, altered: null,
   particles: [], flashes: [], hintPulse: null, repairs: [],
-  seed: 1, archive: [], lens: 0, lensPos: null, returnTo: "scr-title",
+  seed: 1, archive: [], lens: 0, lensPos: null, returnTo: "scr-title", compare: false,
   accuse: { culprit: null, method: null, motive: null, proof: null }, quiz: null, quizSel: null, quizTried: false,
 };
 const images = {};
@@ -1125,9 +1315,9 @@ function refreshTitle() {
   $("best-line").textContent = parts.join("   ·   ");
   $("btn-endless").disabled = !unlocked();
   const prog = loadProgress();
-  $("continue-row").style.display = prog && !prog.done && prog.stageIdx > 0 ? "flex" : "none";
+  $("continue-row").style.display = prog && !prog.done && (prog.stageIdx > 0 || prog.phase === "quiz") ? "flex" : "none";
   if (prog) $("btn-continue").textContent =
-    "CONTINUE — ROOM " + (prog.stageIdx + 1) + " OF " + STAGES.length + " · SCORE " + (prog.score || 0).toLocaleString();
+    "CONTINUE — " + (prog.phase === "quiz" ? "DEDUCTION" : prog.phase === "deduce" ? "THE ACCUSATION" : "ROOM " + (prog.stageIdx + 1) + " OF " + STAGES.length) + " · SCORE " + (prog.score || 0).toLocaleString();
   $("endless-note").textContent = unlocked() ? "Room after room, ever faster" : "Solve the case to unlock";
 }
 
@@ -1153,6 +1343,9 @@ async function startStage() {
   G.found = new Set();
   G.hinted = new Set();
   G.hints = 2;
+  G.compare = false;
+  $("btn-compare").classList.remove("on"); $("btn-compare").textContent = "COMPARE";
+  $("label-right").textContent = "CURRENT EVIDENCE";
   G.combo = 0;
   G.particles = []; G.flashes = []; G.repairs = []; G.hintPulse = null;
   const speedUp = G.mode === "endless" ? Math.max(.45, 1 - G.endlessRound * .07) : 1;
@@ -1164,10 +1357,10 @@ async function startStage() {
     : "CASE " + String(G.stageIdx + 1).padStart(2, "0");
   $("hud-case").textContent = caseNo + " — " + stage.title;
   $("progress-line").textContent = G.mode === "endless" ? "ENDLESS EXPEDITION"
-    : ACTS[Math.min(3, Math.floor(G.stageIdx / 3))] + "  ·  ROOM " + (G.stageIdx + 1) + "/" + STAGES.length
+    : ACTS[Math.min(3, Math.floor(G.stageIdx / 4))] + "  ·  ROOM " + (G.stageIdx + 1) + "/" + STAGES.length
       + "  ·  EVIDENCE " + G.archive.length + "/" + STAGES.length;
   $("investigation-bar").innerHTML =
-    "<span>ACT <b>" + (Math.min(3, Math.floor(G.stageIdx / 3)) + 1) + " / 4</b></span>" +
+    "<span>ACT <b>" + (Math.min(3, Math.floor(G.stageIdx / 4)) + 1) + " / 4</b></span>" +
     "<span>ROOMS SEARCHED <b>" + G.stageIdx + " / " + STAGES.length + "</b></span>" +
     "<span>EVIDENCE SECURED <b>" + G.archive.length + " / " + STAGES.length + "</b></span>" +
     "<span>SUSPECTS <b>4</b></span>" +
@@ -1242,7 +1435,19 @@ function stepFx(dt, now) {
 
 function drawBoards(now) {
   drawBoard($("cv-left"), G.base, now);
-  drawBoard($("cv-right"), G.altered, now);
+  /* COMPARE: flip the right picture to the archived scene in the
+     same place, so the eye catches what changed. Manual toggle
+     only — never an automatic flicker. */
+  drawBoard($("cv-right"), G.compare ? G.base : G.altered, now);
+}
+function toggleCompare() {
+  G.compare = !G.compare;
+  const b = $("btn-compare");
+  b.classList.toggle("on", G.compare);
+  b.textContent = G.compare ? "SHOW CURRENT" : "COMPARE";
+  $("label-right").textContent = G.compare ? "ARCHIVED (COMPARE)" : "CURRENT EVIDENCE";
+  toast(G.compare ? "Archived scene in the right frame — tap COMPARE again and watch what changes."
+                  : "Current evidence restored.");
 }
 
 function drawBoard(cv, src, now) {
@@ -1471,7 +1676,9 @@ function stageClear() {
     startStage();
     return;
   }
-  saveProgress();
+  if (G.stageIdx >= STAGES.length - 1) saveProgress("deduce", G.stageIdx);
+  else if (QUIZZES[G.stageIdx]) saveProgress("quiz", G.stageIdx);
+  else saveProgress("play", G.stageIdx + 1);
   const fixed = G.clues.find(c => c.fixed);
   const others = shuffled([...G.found].filter(c => c !== fixed), Math.random).slice(0, 2);
   const cards = [fixed, ...others].filter(Boolean);
@@ -1496,9 +1703,9 @@ function finalResult() {
   setBest(G.mode === "casual" ? "casual" : "story", G.score);
   $("result-truth").textContent = TRUTH;
   $("thumbs").innerHTML = STAGES.map((s, i) =>
-    '<figure><img alt="" src="' + s.img + '"><figcaption>CASE ' + (i + 1) + " · " + s.title + "</figcaption></figure>"
+    '<figure><img alt="" src="' + s.img + '"><figcaption>CASE ' + String(i + 1).padStart(2, "0") + " · " + s.title + "</figcaption></figure>"
   ).join("");
-  const order = ["MONTHS AGO", "8:00 PM", "9:15 PM", "10:00 PM", "10:30 PM", "11:00 PM", "11:40 PM", "MIDNIGHT", "TONIGHT"];
+  const order = ["MONTHS AGO", "8:00 PM", "9:15 PM", "9:45 PM", "10:00 PM", "10:15 PM", "10:30 PM", "11:00 PM", "11:40 PM", "MIDNIGHT", "TONIGHT"];
   const tl = G.archive.slice().sort((a, b) => order.indexOf(a.time) - order.indexOf(b.time));
   $("timeline").innerHTML = tl.map(a =>
     '<div class="tl"><b>' + a.time + '</b>' + a.room + " — " + a.name + ".</div>").join("");
@@ -1569,6 +1776,7 @@ function cycleLens() {
                : "Lens put away.");
 }
 $("btn-lens").onclick = cycleLens;
+$("btn-compare").onclick = toggleCompare;
 function setPause(on) {
   if (!G.playing && on) return;
   G.paused = on;
@@ -1579,6 +1787,7 @@ document.addEventListener("keydown", ev => {
   if (!$("scr-play").classList.contains("on")) return;
   if (ev.key === "h" || ev.key === "H") useHint();
   if (ev.key === "l" || ev.key === "L") cycleLens();
+  if (ev.key === "c" || ev.key === "C") toggleCompare();
   if (ev.key === "p" || ev.key === "P" || ev.key === "Escape") setPause(!G.paused);
 });
 
@@ -1591,16 +1800,16 @@ document.addEventListener("keydown", ev => {
 const QUIZZES = {
   0: { eyebrow: "FIRST DEDUCTION", title: "WHAT DOES THE KEY MEAN?",
     intro: "One room searched. Before you go deeper, detective — think.",
-    q: "A key is missing, yet the front door was locked from inside. What does that actually prove?",
+    q: "A key is missing, yet the front door was locked from inside. Which conclusion is justified by the evidence?",
     options: [
       ["left", "The thief left by the front door and locked it behind him"],
-      ["staged", "Whoever disturbed this room wants us to look outward — the exit may be a fiction"],
-      ["butler", "The butler has been careless with the keys"],
+      ["staged", "The missing key alone does not establish an escape route"],
+      ["butler", "The butler must have taken the key himself"],
     ], answer: "staged",
-    wrong: "Look again at the foyer evidence: a missing key beside a door locked from inside cannot both be a thief's exit.",
-    right: "Exactly. Evidence can be arranged. Keep asking who benefits from the story it tells." },
-  2: { eyebrow: "ACT I — THE DISAPPEARANCE", title: "THE RESEALED LETTER",
-    intro: "Three rooms searched. The letter in the library was opened and resealed.",
+    wrong: "Careful, detective: a missing key beside a door locked from inside proves neither an exit nor a culprit. What is the most the evidence justifies?",
+    right: "Exactly. A missing key is a fact; an escape route is a story. Never let the second outrun the first." },
+  3: { eyebrow: "ACT I — THE DISAPPEARANCE", title: "THE RESEALED LETTER",
+    intro: "Four rooms searched. The letter in the library was opened and resealed.",
     q: "Inside were the accounts and a new insurance policy, taken out last week for twice the Star's value. What follows?",
     options: [
       ["coincidence", "Nothing — insurance is routine in a great house"],
@@ -1609,8 +1818,8 @@ const QUIZZES = {
     ], answer: "prepared",
     wrong: "Re-read the library evidence: the timing of that policy is the point. Who arranged it, and when?",
     right: "Yes. Tonight was prepared in advance. The question is by whom — and the accounts will say." },
-  5: { eyebrow: "ACT II — THE ALIBIS", title: "WHO WAS REALLY WHERE?",
-    intro: "Six rooms searched. Every suspect has an alibi. Not every alibi is evidence.",
+  7: { eyebrow: "ACT II — THE ALIBIS", title: "WHO WAS REALLY WHERE?",
+    intro: "Eight rooms searched. Every suspect has an alibi. Not every alibi is evidence.",
     q: "Clara was heard playing piano all evening, yet the gramophone needle is worn bright. What is the careful conclusion?",
     options: [
       ["clara", "Clara is the culprit — she faked her alibi"],
@@ -1619,8 +1828,8 @@ const QUIZZES = {
     ], answer: "heard",
     wrong: "Careful: a weakened alibi is not proof of guilt. What does the gramophone actually establish?",
     right: "Precisely. Distinguish what evidence proves from what it merely suggests. That discipline will matter." },
-  8: { eyebrow: "ACT III — THE CONTRADICTIONS", title: "THE LYING CLOCK",
-    intro: "Nine rooms searched. One clock in the clockwork room runs twenty minutes slow.",
+  11: { eyebrow: "ACT III — THE CONTRADICTIONS", title: "THE LYING CLOCK",
+    intro: "Twelve rooms searched. One clock in the clockwork room runs twenty minutes slow.",
     q: "Every statement tonight was timed by the house clocks. What does the slow clock do to the alibis?",
     options: [
       ["nothing", "Nothing — twenty minutes changes no one's story"],
@@ -1658,9 +1867,11 @@ function answerQuiz() {
     else $("quiz-msg").textContent = G.quiz.right;
     sfx.clear();
     G.quiz = null;
+    saveProgress("play", G.stageIdx + 1);
     setTimeout(() => { G.stageIdx++; startStage(); }, 1600);
   } else {
     G.quizTried = true;
+    saveProgress("quiz", G.stageIdx);
     sfx.wrong();
     $("quiz-msg").textContent = G.quiz.wrong;
   }
@@ -1669,46 +1880,71 @@ $("btn-quiz-answer").onclick = answerQuiz;
 $("btn-quiz-archive").onclick = () => showArchive("scr-quiz");
 
 /* ---------------- manor map ---------------- */
-const MAP_ROOMS = [
-  /* id, label, x, y, w, h on a 980x560 plan */
-  ["foyer", "GRAND FOYER", 390, 400, 200, 120],
-  ["banquet", "LAST BANQUET", 120, 400, 240, 120],
-  ["library", "SILENT LIBRARY", 620, 400, 240, 120],
-  ["study", "MASTER'S STUDY", 620, 270, 240, 110],
-  ["music", "MUSIC ROOM", 120, 270, 240, 110],
-  ["conservatory", "CONSERVATORY", 390, 270, 200, 110],
-  ["kitchen", "SERVANTS' KITCHEN", 120, 140, 240, 110],
-  ["cellar", "WINE CELLAR", 390, 140, 200, 110],
-  ["clockwork", "CLOCKWORK ROOM", 620, 140, 240, 110],
-  ["attic", "ATTIC", 120, 20, 240, 100],
-  ["collection", "PRIVATE COLLECTION", 390, 20, 200, 100],
-  ["chamber", "HIDDEN CHAMBER", 620, 20, 240, 100],
+/* v0.4: an architectural plan, not a grid of boxes — four
+   floors, corridors, stairs, door swings, furniture silhouettes
+   and a compass, drawn as a 1927 surveyor would. */
+const MAP_FLOORS = [
+  { label: "ATTIC FLOOR", y: 18, rooms: [
+    ["attic", "THE ATTIC", 70, 280], ["clockwork", "CLOCKWORK ROOM", 360, 280], ["chamber", "HIDDEN CHAMBER", 650, 280]] },
+  { label: "FIRST FLOOR", y: 158, rooms: [
+    ["study", "MASTER'S STUDY", 70, 210], ["dressing", "DRESSING ROOM", 290, 210],
+    ["office", "ESTATE OFFICE", 510, 210], ["collection", "PRIVATE COLLECTION", 730, 220]] },
+  { label: "GROUND FLOOR", y: 298, rooms: [
+    ["banquet", "LAST BANQUET", 70, 180], ["billiard", "BILLIARD ROOM", 260, 180],
+    ["foyer", "GRAND FOYER", 450, 130], ["music", "MUSIC ROOM", 590, 180], ["trophy", "TROPHY GALLERY", 780, 180]] },
+  { label: "GROUND & BASEMENT", y: 438, rooms: [
+    ["library", "SILENT LIBRARY", 70, 210], ["conservatory", "CONSERVATORY", 290, 210],
+    ["kitchen", "SERVANTS' KITCHEN", 510, 220], ["cellar", "WINE CELLAR", 740, 210]] },
 ];
 function showMap(from) {
   G.returnTo = from || "scr-title";
   const searched = new Set(G.archive.map(a => a.stageId));
   const currentId = STAGES[G.stageIdx % STAGES.length].id;
-  const parts = ['<svg viewBox="0 0 980 560" role="img" aria-label="Map of Blackwood Manor">'];
-  parts.push('<text x="490" y="548" class="small">GROUND FLOOR BELOW · ATTIC AND HIDDEN CHAMBER ABOVE</text>');
-  for (const [id, label, x, y, w, h] of MAP_ROOMS) {
-    const idx = STAGES.findIndex(st => st.id === id);
-    const done = idx < G.stageIdx || searched.has(id);
-    const cur = id === currentId && G.mode !== "endless";
-    parts.push('<rect class="room' + (cur ? " current" : done ? " done" : "") +
-      '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>');
-    const words = label.split(" ");
-    const mid = Math.ceil(words.length / 2);
-    parts.push('<text x="' + (x + w / 2) + '" y="' + (y + h / 2 - 4) + '">' +
-      words.slice(0, mid).join(" ") + '</text>');
-    if (words.length > 1)
-      parts.push('<text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 18) + '">' +
-        words.slice(mid).join(" ") + '</text>');
-    parts.push('<text class="small" x="' + (x + w / 2) + '" y="' + (y + 22) + '">CASE ' + (idx + 1) + '</text>');
-    if (searched.has(id))
-      parts.push('<circle class="evdot" cx="' + (x + w - 20) + '" cy="' + (y + 20) + '" r="8"/>');
-    if (cur)
-      parts.push('<text class="small" x="' + (x + w / 2) + '" y="' + (y + h - 12) + '">YOU ARE HERE</text>');
+  const parts = ['<svg viewBox="0 0 1000 590" role="img" aria-label="Architectural plan of Blackwood Manor">'];
+  /* compass */
+  parts.push('<g transform="translate(948,52)"><circle class="compass" r="26"/>' +
+    '<path d="M0,-24 L6,0 L0,24 L-6,0 Z" fill="#C5A46D"/>' +
+    '<text y="-32" class="small">N</text></g>');
+  
+  for (const floor of MAP_FLOORS) {
+    const fy = floor.y, fh = 118;
+    parts.push('<rect class="floor" x="24" y="' + fy + '" width="952" height="' + fh + '"/>');
+    parts.push('<text x="34" y="' + (fy + 20) + '" class="floorlabel">' + floor.label + '</text>');
+    /* corridor along the foot of each floor, with stair flights */
+    parts.push('<rect class="corridor" x="24" y="' + (fy + fh - 26) + '" width="952" height="18"/>');
+    for (let i = 0; i < 7; i++)
+      parts.push('<line class="stair" x1="' + (930 + i * 6) + '" y1="' + (fy + fh - 26) +
+                 '" x2="' + (930 + i * 6) + '" y2="' + (fy + fh - 8) + '"/>');
+    for (const [id, label, x, w] of floor.rooms) {
+      const idx = STAGES.findIndex(st => st.id === id);
+      const done = idx < G.stageIdx || searched.has(id);
+      const cur = id === currentId && G.mode !== "endless";
+      const ry = fy + 30, rh = 56;
+      parts.push('<rect class="room wall' + (cur ? " current" : done ? " done" : "") +
+        '" x="' + x + '" y="' + ry + '" width="' + w + '" height="' + rh + '"/>');
+      /* furniture silhouettes: a table and chairs, a hearth */
+      parts.push('<rect class="furn" x="' + (x + 12) + '" y="' + (ry + rh - 20) + '" width="34" height="10"/>' +
+                 '<circle class="furn" cx="' + (x + w - 20) + '" cy="' + (ry + 16) + '" r="7"/>' +
+                 '<rect class="furn" x="' + (x + w - 34) + '" y="' + (ry + rh - 14) + '" width="22" height="8"/>');
+      /* door swing into the corridor */
+      const dx = x + w / 2;
+      parts.push('<path class="door" d="M' + dx + ',' + (ry + rh) + ' L' + dx + ',' + (ry + rh + 14) +
+                 ' A14,14 0 0 1 ' + (dx + 14) + ',' + (ry + rh) + '"/>');
+      const words = label.split(" ");
+      const mid = Math.ceil(words.length / 2);
+      parts.push('<text x="' + (x + w / 2) + '" y="' + (ry + 24) + '">' + words.slice(0, mid).join(" ") + '</text>');
+      if (words.length > 1)
+        parts.push('<text x="' + (x + w / 2) + '" y="' + (ry + 42) + '">' + words.slice(mid).join(" ") + '</text>');
+      parts.push('<text class="small" style="text-anchor:start; font-size:10px;" x="' + (x + 8) + '" y="' + (ry + 14) + '">CASE ' +
+                 String(idx + 1).padStart(2, "0") + '</text>');
+      if (searched.has(id))
+        parts.push('<circle class="evdot" cx="' + (x + w - 14) + '" cy="' + (ry + 13) + '" r="7"/>' +
+                   '<text x="' + (x + w - 14) + '" y="' + (ry + 17) + '" style="font-size:10px; fill:#15191F;">★</text>');
+      if (cur)
+        parts.push('<text class="small" x="' + (x + w / 2) + '" y="' + (ry + rh + 24) + '">▲ YOU ARE HERE</text>');
+    }
   }
+  parts.push('<text x="500" y="582" class="small">★ EVIDENCE SECURED · GOLD ROOM — WHERE YOU STAND · STAIRS AT THE EAST END OF EACH CORRIDOR</text>');
   parts.push("</svg>");
   $("manor-map").innerHTML = parts.join("");
   show("scr-map");
@@ -1721,12 +1957,17 @@ $("btn-map-back").onclick = () => {
 };
 
 /* ---------------- archive / suspects / deduction / save ---------------- */
-function saveProgress() {
+/* v0.4: the phase is saved with the progress, so quitting before
+   a mid-act deduction, or before the accusation, resumes at that
+   exact beat instead of skipping it. */
+function saveProgress(phase, idx) {
   if (G.mode === "endless") return;
   try {
     localStorage.setItem("impossible-case-progress", JSON.stringify({
-      mode: G.mode, stageIdx: Math.min(G.stageIdx + 1, STAGES.length - 1),
-      score: G.score, archive: G.archive, done: G.stageIdx >= STAGES.length - 1,
+      mode: G.mode, phase: phase || "play",
+      stageIdx: idx === undefined ? G.stageIdx : idx,
+      score: G.score, archive: G.archive, quizTried: !!G.quizTried,
+      done: phase === "done",
     }));
   } catch (e) { /* private mode: the case goes on unsaved */ }
 }
@@ -1750,15 +1991,34 @@ function showArchive(from) {
   }
   show("scr-archive");
 }
+/* Which secured evidence touches whose statement. The emphasis
+   only says "read this again in that light" — it never points
+   at a culprit. */
+const SUSPECT_LINKS = {
+  edmund: ["billiard", "office", "collection"],
+  vera: ["dressing", "banquet"],
+  ash: ["library", "office"],
+  clara: ["music"],
+};
 function showSuspects(from) {
   G.returnTo = from || "scr-title";
-  $("suspect-grid").innerHTML = SUSPECTS.map(p =>
-    '<div class="suspect"><img class="portrait" alt="Painted portrait of ' + p.name + '" src="' + p.img + '"><h3>' + p.name + '</h3>' +
+  const secured = new Set(G.archive.map(a => a.stageId));
+  $("suspect-grid").innerHTML = SUSPECTS.map(p => {
+    const linked = (SUSPECT_LINKS[p.id] || []).filter(id => secured.has(id));
+    const roomNames = linked.map(id => {
+      const i = STAGES.findIndex(st => st.id === id);
+      return "CASE " + String(i + 1).padStart(2, "0");
+    }).join(", ");
+    return '<div class="suspect"><img class="portrait" alt="Painted portrait of ' + p.name + '" src="' + p.img + '"><h3>' + p.name + '</h3>' +
     '<div class="role">' + p.role + '</div>' +
-    '<p><b>Motive.</b> ' + p.motive + '</p>' +
-    '<p><b>Statement.</b> ' + p.statement + '</p>' +
-    '<p><b>Alibi.</b> ' + p.alibi + '</p></div>'
-  ).join("");
+    '<p class="motive"><b>Motive.</b> ' + p.motive + '</p>' +
+    '<p class="statement' + (linked.length ? " related" : "") + '"><b>Statement.</b> ' + p.statement + '</p>' +
+    '<p class="alibi' + (linked.length ? " related" : "") + '"><b>Alibi.</b> ' + p.alibi + '</p>' +
+    (linked.length
+      ? '<div class="ev-link">★ READ AGAIN BESIDE ' + roomNames + '</div>'
+      : '<div class="ev-link">&nbsp;</div>') +
+    '</div>';
+  }).join("");
   show("scr-suspects");
 }
 function showDeduction() {
@@ -1812,9 +2072,18 @@ $("btn-suspects").onclick = () => showSuspects("scr-title");
 $("btn-suspects-ev").onclick = () => showSuspects("scr-evidence");
 $("btn-suspects-deduce").onclick = () => showSuspects("scr-deduce");
 $("btn-suspects-back").onclick = () => show(G.returnTo);
-$("btn-continue").onclick = () => {
+$("btn-continue").onclick = async () => {
   const p = loadProgress();
-  if (p) startGame(p.mode || "story", p);
+  if (!p) return;
+  await startGame(p.mode || "story", p);
+  if (p.phase === "quiz" && QUIZZES[p.stageIdx]) {
+    G.playing = false; cancelAnimationFrame(G.raf);
+    showQuiz(p.stageIdx);
+    G.quizTried = !!p.quizTried;
+  } else if (p.phase === "deduce") {
+    G.playing = false; cancelAnimationFrame(G.raf);
+    showDeduction();
+  }
 };
 refreshTitle();
 </script>
