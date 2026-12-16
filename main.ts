@@ -1,8 +1,13 @@
 // THE IMPOSSIBLE CASE — a 1927 art-deco mansion mystery told through spot-the-difference.
-// Twelve painted rooms in four acts hold 301 difference candidates; every clue the player
-// finds is filed on the evidence board, and the case ends with the player's own deduction:
-// the culprit, the method and the decisive clue. A synchronized detective lens magnifies
-// both plates at the same coordinates. Story, Casual and Endless modes, offline, no network.
+// Sixteen painted rooms in four acts hold 417 difference candidates, each one a pixel
+// transform of an object already painted in the scene. One story-critical clue per room is
+// filed in the evidence archive with before/after crops; the decisive documents carry an
+// enlarged transcription the player can read. Short deductions between acts teach the
+// difference between fact and inference, and the case ends with the player's own accusation:
+// culprit, method, motive and proof. A synchronized detective lens magnifies both plates at
+// the same coordinates, COMPARE flips the right frame between archived and current scenes,
+// and an architectural manor plan tracks the investigation. Story, Casual and Endless
+// modes, per-mode best scores, save and resume, fully offline with no network requests.
 //
 // This entry program (Node 22, standard library only) hands the game in: it copies game/ and
 // screenshots/ from beside this file to the output directory and writes dossier.json, the
