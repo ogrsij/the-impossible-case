@@ -214,6 +214,25 @@ footer{text-align:center; color:#B3A586; font-size:12px; letter-spacing:.22em; p
   #timeline{grid-template-columns:1fr; grid-template-rows:none; grid-auto-flow:row;}
   .detail-box{padding:14px 16px;}
 }
+/* v0.6.1: at 1280x720 the suspects' BACK button and the manor
+   map's basement were cut off at the foot of the scroll area.
+   Trim only the whitespace (portrait crop, card padding, header
+   margins, map height) so both screens fit whole in 720px;
+   type sizes stay as they are. */
+@media (max-height:760px) and (min-width:981px){
+  #scr-suspects,#scr-map{padding-top:4px; padding-bottom:4px;}
+  #scr-suspects .sub,#scr-map .sub{margin:4px 0 10px;}
+  #suspect-grid{margin-bottom:4px;}
+  .suspect{padding:10px 14px;}
+  .suspect .portrait{aspect-ratio:3/1.32; margin-bottom:8px;}
+  .suspect h3{min-height:28px;}
+  .suspect .role{margin:2px 0 8px;}
+  .suspect p{line-height:1.48; margin-bottom:6px;}
+  .suspect p.motive{min-height:46px;} .suspect p.statement{min-height:58px;}
+  .suspect .ev-link{padding-top:7px; min-height:38px;}
+  #scr-suspects .btn-row,#scr-map .btn-row{padding:8px 6px 2px; margin-top:2px;}
+  #manor-map{width:min(884px,97vw,calc((100dvh - 232px) * 1.4535)); margin-bottom:2px;}
+}
 /* phone landscape / short windows: pictures stay side by side */
 @media (max-height:520px) and (min-width:600px){
   #app{padding-top:4px;}
@@ -695,8 +714,8 @@ const STAGES = [
   note: "Case note — One white glove of the pair on the chaise is gone. A single glove proves little on its own; it is the pairing with the kitchen apron that should interest us. Someone may have dressed as staff — or wants us to think so.",
   clues: [
     C("One white glove is missing from the chaise", 0.576, 0.814, 0.04, "M", "clone", [-0.08, 0.06], true, "quantity",
-      { mx: 0.028, my: -0.01, sx: 1.88, sy: 0.74, rot: 16, feather: 0.3,
-        sel: { sat: [0, 0.48], lum: [0.26, 1] } }),
+      { mx: 0.028, my: -0.01, sx: 2.0, sy: 0.84, rot: 16, feather: 0.24,
+        sel: { sat: [0, 0.48], lum: [0.12, 1] } }),
     C("The hat boxes have changed colour", 0.065, 0.16, 0.045, "E", "tint", [0.82, 0.9, 1.08]),
     C("The wide hat faces the other way", 0.165, 0.17, 0.045, "M", "flip", 0),
     C("The fashion portrait hangs crooked", 0.16, 0.105, 0.045, "M", "tilt", 6),
@@ -739,8 +758,8 @@ const STAGES = [
     C("The hanging basket has vanished", 0.855, 0.17, 0.045, "M", "clone", [0.075, 0.01], false, "quantity"),
     C("The white orchid has changed colour", 0.055, 0.425, 0.045, "E", "hue", 120),
     C("The potted plant on the shelf has vanished", 0.24, 0.27, 0.035, "H", "clone", [0.06, 0.0]),
-    C("The ladder leans the wrong way", 0.338, 0.445, 0.04, "M", "tilt", -12, true, "position",
-      { sx: 0.62, sy: 2.0, feather: 0.5 }),
+    C("The ladder leans the wrong way", 0.338, 0.445, 0.04, "M", "tilt", -16, true, "position",
+      { sx: 0.62, sy: 2.0, feather: 0.42 }),
     C("The straw hat has vanished", 0.28, 0.575, 0.04, "E", "clone", [0.075, 0.01]),
     C("The pink orchid has vanished", 0.205, 0.545, 0.035, "H", "clone", [-0.06, 0.0], false, "quantity"),
     C("The hat on the bench has vanished", 0.468, 0.65, 0.034, "M", "clone", [0.075, 0.01]),
@@ -836,9 +855,9 @@ const STAGES = [
   sub: "The family's glory, quietly inventoried.",
   note: "Case note — A silver cup is missing from its cabinet, and the dust around its place is undisturbed except for one clean ring. Valuables have been leaving this house piece by piece, long before tonight. The Star was only the largest of them.",
   clues: [
-    C("A silver cup is missing from the cabinet", 0.095, 0.345, 0.04, "M", "recolour", [38, 46, 40, 0.58], true, "quantity",
-      { sx: 0.92, sy: 1.18, feather: 0.32,
-        sel: { sat: [0, 0.66], lum: [0.1, 1] } }),
+    C("A silver cup is missing from the cabinet", 0.095, 0.345, 0.04, "M", "recolour", [30, 38, 34, 0.78], true, "quantity",
+      { sx: 0.92, sy: 1.18, feather: 0.26,
+        sel: { sat: [0, 0.66], lum: [0.05, 1] } }),
     C("The certificate hangs crooked", 0.045, 0.115, 0.045, "M", "tilt", 6),
     C("The stag head has darkened", 0.185, 0.16, 0.05, "E", "dark", 0.42),
     C("The rowing oars point the other way", 0.385, 0.145, 0.05, "M", "flip", 0, false, "position"),
@@ -877,7 +896,7 @@ const STAGES = [
     C("The top-left clock has changed tint", 0.062, 0.075, 0.045, "M", "tint", [0.7, 1.2, 1.1]),
     C("The cuckoo clock has vanished", 0.165, 0.105, 0.04, "M", "clone", [0.08, 0]),
     C("The grandfather clock tells another time", 0.088, 0.305, 0.045, "E", "flip", 0, true, "shape",
-      { sx: 0.94, sy: 0.94, feather: 0.3 }),
+      { sx: 0.84, sy: 0.84, feather: 0.22 }),
     C("The pendulum bob has swung aside", 0.088, 0.605, 0.04, "M", "move", [0.06, 0]),
     C("The small round clock tells another time", 0.218, 0.205, 0.038, "M", "flip", 0),
     C("The gear cluster has vanished", 0.205, 0.4, 0.055, "E", "clone", [0.075, 0.01]),
@@ -943,8 +962,8 @@ const STAGES = [
   note: "Case note — The sale ledger lies open at a different page, and the entry is plain: a sapphire pendant, sold months ago, the price entered in Edmund's own hand. On the facing page, the new insurance policy. Paper, at last, that does not lie.",
   clues: [
     C("The sale ledger lies open at a different page", 0.375, 0.575, 0.05, "M", "page", [0.012, 0.016], true, "shape",
-      { sx: 1.4, sy: 0.9, feather: 0.36,
-        sel: { sat: [0, 0.52], lum: [0.4, 1] } }),
+      { sx: 1.4, sy: 0.9, feather: 0.27,
+        sel: { sat: [0, 0.52], lum: [0.5, 1] } }),
     C("The estate map hangs crooked", 0.09, 0.2, 0.055, "M", "tilt", 5),
     C("The shelf vase has vanished", 0.345, 0.225, 0.03, "H", "clone", [0.06, 0.0]),
     C("The wall clock has darkened", 0.455, 0.14, 0.04, "M", "dark", 0.45),
@@ -1990,7 +2009,7 @@ function drawDocument(kind) {
     column(662, "RECOVERED, 1927", "#8FA3BC", -1, false,
       "shallow cut · pale, glassy blue");
     x.fillStyle = "#6E1F1F"; x.font = "italic 600 20px Georgia, serif";
-    x.fillText("A copyist working from the photograph reverses the mark. This stone is a copy.", 460, 604);
+    x.fillText("Reversed mark, shallow cut, pale stone — beside the ledger, a copy.", 460, 604);
   }
   docCache[kind] = c.toDataURL("image/jpeg", .88);
   return docCache[kind];
